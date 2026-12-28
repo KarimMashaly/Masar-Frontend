@@ -1176,7 +1176,7 @@ function AuthFlow({ step, setStep, onDismiss, rememberedEmail, verifiedEmail, on
   const [notice, setNotice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
-  const registrationStep = ["register", "verify"].indexOf(step);
+  const registrationStep = ["register", "verify", "complete"].indexOf(step);
   const today = new Date();
   const maxDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const transition = (next: AuthStep) => { setErrors({}); setNotice(""); setStep(next); };
@@ -1264,8 +1264,8 @@ function AuthFlow({ step, setStep, onDismiss, rememberedEmail, verifiedEmail, on
         <p id="auth-description" className="mt-1.5 text-sm leading-relaxed text-[#bdc9dc]">{authCopy[step][1]}</p>
       </header>
       {registrationStep >= 0 && (
-        <ol aria-label="خطوات إنشاء الحساب" className="mb-5 grid grid-cols-2 gap-2">
-          {["الحساب", "التحقّق"].map((label, index) => (
+        <ol aria-label="خطوات إنشاء الحساب" className="mb-5 grid grid-cols-3 gap-2">
+          {["الحساب", "التحقّق", "البيانات"].map((label, index) => (
             <li key={label} aria-current={index === registrationStep ? "step" : undefined} className={`border-t-2 pt-2 text-center text-sm ${index === registrationStep ? "border-[#ecf665] font-bold text-[#ecf665]" : index < registrationStep ? "border-[#7fb8f4] text-[#d4e7ff]" : "border-[#465571] text-[#bdc9dc]"}`}>{label}</li>
           ))}
         </ol>
@@ -1329,14 +1329,7 @@ function AuthFlow({ step, setStep, onDismiss, rememberedEmail, verifiedEmail, on
     </>
   );
 
-  return step === "complete" ? (
-    <main id="complete-profile" dir="rtl" className="grid min-h-dvh place-items-center bg-[radial-gradient(ellipse_at_top,#162f54,#020b18_68%)] px-4 py-10">
-      <section aria-labelledby="auth-title" className={`w-full max-w-lg p-5 sm:p-8 ${authPanel}`}>
-        <p className="mb-5 flex items-center gap-2 text-sm font-bold"><img src="/assets/ac3d9.svg" alt="" className="size-8 object-contain" />مَسَار</p>
-        {content}
-      </section>
-    </main>
-  ) : <AuthDialog onDismiss={onDismiss}>{content}</AuthDialog>;
+  return <AuthDialog onDismiss={onDismiss}>{content}</AuthDialog>;
 }
 
 export default function App() {
