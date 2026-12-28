@@ -144,3 +144,9 @@
 *.stl                filter=lfs diff=lfs merge=lfs -text
 *.nc                 filter=lfs diff=lfs merge=lfs -text
 *.mat                filter=lfs diff=lfs merge=lfs -text
+
+public/assets/27eff.jpg -filter -diff -merge -text
+public/assets/4aac0.jpg -filter -diff -merge -text
+public/assets/4f6a9.jpg -filter -diff -merge -text
+public/assets/7e7c2.jpg -filter -diff -merge -text
+public/assets/dbee2.jpg -filter -diff -merge -text

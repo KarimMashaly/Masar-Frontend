@@ -282,11 +282,11 @@ const quizTrackMeta: Record<QuizTrack, { index: number; reason: string; strength
 };
 
 const tracks = [
-  { title: "Mobile Development", ar: "تطوير تطبيقات الموبايل", description: "تعلم بناء تطبيقات قوية لنظامي iOS وAndroid باستخدام أحدث التقنيات.", image: "/assets/4f6a9.png", color: "#4c8dff" },
-  { title: "Backend Development", ar: "تطوير الخلفيات", description: "بناء الأنظمة السحابية، قواعد البيانات، ومعالجة البيانات المعقدة باحترافية.", image: "/assets/7e7c2.png", color: "#39d6c8" },
-  { title: "Frontend Development", ar: "تطوير الواجهات الأمامية", description: "تحويل التصاميم إلى واجهات تفاعلية جذابة باستخدام React وJavaScript.", image: "/assets/dbee2.png", color: "#ff963c" },
-  { title: "Software Testing", ar: "اختبار البرمجيات", description: "ضمان جودة البرمجيات من خلال الاختبارات اليدوية والآلية.", image: "/assets/4aac0.png", color: "#ff716e" },
-  { title: "Artificial Intelligence", ar: "الذكاء الاصطناعي", description: "استكشاف عالم البيانات، نماذج التنبؤ، وتطبيقات تعلم الآلة المتقدمة.", image: "/assets/27eff.png", color: "#e5f256" },
+  { title: "Mobile Development", ar: "تطوير تطبيقات الموبايل", description: "تعلم بناء تطبيقات قوية لنظامي iOS وAndroid باستخدام أحدث التقنيات.", image: "/assets/4f6a9.jpg", color: "#4c8dff" },
+  { title: "Backend Development", ar: "تطوير الخلفيات", description: "بناء الأنظمة السحابية، قواعد البيانات، ومعالجة البيانات المعقدة باحترافية.", image: "/assets/7e7c2.jpg", color: "#39d6c8" },
+  { title: "Frontend Development", ar: "تطوير الواجهات الأمامية", description: "تحويل التصاميم إلى واجهات تفاعلية جذابة باستخدام React وJavaScript.", image: "/assets/dbee2.jpg", color: "#ff963c" },
+  { title: "Software Testing", ar: "اختبار البرمجيات", description: "ضمان جودة البرمجيات من خلال الاختبارات اليدوية والآلية.", image: "/assets/4aac0.jpg", color: "#ff716e" },
+  { title: "Artificial Intelligence", ar: "الذكاء الاصطناعي", description: "استكشاف عالم البيانات، نماذج التنبؤ، وتطبيقات تعلم الآلة المتقدمة.", image: "/assets/27eff.jpg", color: "#e5f256" },
 ];
 
 const faqs = [
