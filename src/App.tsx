@@ -592,7 +592,10 @@ function Home() {
                 <h3>لست متأكداً أي مسار تختار؟</h3>
                 <p>أجب على بعض الأسئلة لنحدد لك المسار الذي يناسب شغفك ومهاراتك الحالية.</p>
               </div>
-              <Button onClick={() => navigate("quiz")}>ابدأ اختبار المسار</Button>
+              <span className="group relative inline-flex" title="قريبا" aria-label="قريبا: ابدأ اختبار المسار">
+                <Button disabled>ابدأ اختبار المسار</Button>
+                <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#10233e] px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">قريبا</span>
+              </span>
             </article>
           </div>
         </div>
