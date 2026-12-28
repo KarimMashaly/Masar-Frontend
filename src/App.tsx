@@ -1,7 +1,8 @@
 import { createContext, FormEvent, useContext, useEffect, useId, useRef, useState } from "react";
+import { supabase } from "./lib/supabase";
 
 type Page = "home" | "quiz";
-type AuthStep = "login" | "register" | "verify" | "complete" | "forgot" | "reset" | "success-reset";
+type AuthStep = "login" | "register" | "verify" | "verified" | "complete" | "forgot" | "reset" | "success-reset";
 type Profile = { email: string; firstName: string; lastName: string; birthDate: string };
 const AccountContext = createContext<{ profile: Profile | null; signOut: () => void }>({ profile: null, signOut: () => {} });
 
@@ -1116,7 +1117,8 @@ const authLink = `inline-flex min-h-11 items-center rounded-md text-sm font-bold
 const authCopy: Record<AuthStep, [string, string]> = {
   login: ["مرحبًا بعودتك", "أكمل رحلتك من حيث توقفت."],
   register: ["أنشئ حسابك", "ابدأ رحلتك مع مَسَار باستخدام بريدك الإلكتروني."],
-  verify: ["تحقّق من بريدك الإلكتروني", "تم إرسال رسالة تحقّق إلى بريدك الإلكتروني (محاكاة). افتح الرسالة واضغط على رابط التحقّق لإكمال بياناتك."],
+  verify: ["تحقّق من بريدك الإلكتروني", "أرسلنا رسالة تأكيد إلى بريدك. افتح صندوق الوارد واضغط على رابط التأكيد لتفعيل حسابك."],
+  verified: ["تم تأكيد بريدك الإلكتروني", "أصبح حسابك جاهزًا. يمكنك الآن الانتقال إلى تسجيل الدخول."],
   complete: ["أكمل بياناتك", "تم التحقق من بريدك في المحاكاة. عرّفنا بنفسك لنرحّب بك في مَسَار."],
   forgot: ["نسيت كلمة المرور؟", "أدخل بريدك ثم تابع إلى إعادة التعيين التجريبية. لن يُرسل بريد حقيقي."],
   reset: ["تعيين كلمة مرور جديدة", "اختر كلمة مرور تجريبية وأكّدها للمتابعة."],
@@ -1161,25 +1163,44 @@ function AuthDialog({ children, onDismiss }: { children: React.ReactNode; onDism
   );
 }
 
-function AuthFlow({ step, setStep, onDismiss, rememberedEmail, onLogin, onComplete }: {
-  step: AuthStep; setStep: (step: AuthStep) => void; onDismiss: () => void; rememberedEmail: string;
-  onLogin: (email: string, remember: boolean) => void; onComplete: (profile: Profile) => void;
+function AuthFlow({ step, setStep, onDismiss, rememberedEmail, verifiedEmail, onLogin, onRegister, onResendVerification, onComplete }: {
+  step: AuthStep; setStep: (step: AuthStep) => void; onDismiss: () => void; rememberedEmail: string; verifiedEmail: string;
+  onLogin: (email: string, remember: boolean) => void;
+  onRegister: (email: string, password: string) => Promise<{ error?: string }>;
+  onResendVerification: (email: string) => Promise<{ error?: string }>;
+  onComplete: (profile: Profile) => void;
 }) {
   const [email, setEmail] = useState(step === "login" ? rememberedEmail : "");
   const [remember, setRemember] = useState(Boolean(rememberedEmail));
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [notice, setNotice] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
-  const registrationStep = ["register", "verify", "complete"].indexOf(step);
+  const registrationStep = ["register", "verify"].indexOf(step);
   const today = new Date();
   const maxDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  const transition = (next: AuthStep) => { setErrors({}); setStep(next); };
+  const transition = (next: AuthStep) => { setErrors({}); setNotice(""); setStep(next); };
 
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
     if (step === "complete") window.scrollTo({ top: 0, behavior: "instant" });
-  }, [step]);
+    if (step === "verified" && verifiedEmail) setEmail(verifiedEmail);
+  }, [step, verifiedEmail]);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const resendVerification = async () => {
+    setNotice("");
+    setIsSubmitting(true);
+    try {
+      const result = await onResendVerification(email.trim().toLowerCase());
+      setNotice(result.error ?? "تم إرسال رسالة تأكيد جديدة. راجع بريدك الإلكتروني.");
+    } catch {
+      setNotice("تعذر إعادة إرسال الرسالة الآن. حاول مرة أخرى.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const value = (name: string) => String(form.get(name) ?? "");
@@ -1200,7 +1221,20 @@ function AuthFlow({ step, setStep, onDismiss, rememberedEmail, onLogin, onComple
     const firstError = Object.keys(next)[0];
     if (firstError) { event.currentTarget.querySelector<HTMLInputElement>(`[name="${firstError}"]`)?.focus(); return; }
     if (step === "login") onLogin(address, remember);
-    if (step === "register") { setEmail(address); transition("verify"); }
+    if (step === "register") {
+      setIsSubmitting(true);
+      try {
+        const result = await onRegister(address, value("password"));
+        if (result.error) { setErrors({ form: result.error }); return; }
+        setEmail(address);
+        transition("verify");
+      } catch {
+        setErrors({ form: "تعذر إنشاء الحساب بسبب مشكلة في الاتصال. حاول مرة أخرى." });
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
     if (step === "forgot") transition("reset");
     if (step === "reset") transition("success-reset");
     if (step === "complete") onComplete({ email: address, firstName, lastName, birthDate });
@@ -1220,23 +1254,31 @@ function AuthFlow({ step, setStep, onDismiss, rememberedEmail, onLogin, onComple
         <p id="auth-description" className="mt-1.5 text-sm leading-relaxed text-[#bdc9dc]">{authCopy[step][1]}</p>
       </header>
       {registrationStep >= 0 && (
-        <ol aria-label="خطوات إنشاء الحساب" className="mb-5 grid grid-cols-3 gap-2">
-          {["الحساب", "التحقّق", "البيانات"].map((label, index) => (
+        <ol aria-label="خطوات إنشاء الحساب" className="mb-5 grid grid-cols-2 gap-2">
+          {["الحساب", "التحقّق"].map((label, index) => (
             <li key={label} aria-current={index === registrationStep ? "step" : undefined} className={`border-t-2 pt-2 text-center text-sm ${index === registrationStep ? "border-[#ecf665] font-bold text-[#ecf665]" : index < registrationStep ? "border-[#7fb8f4] text-[#d4e7ff]" : "border-[#465571] text-[#bdc9dc]"}`}>{label}</li>
           ))}
         </ol>
       )}
-      {step === "verify" ? (
+      {step === "verified" ? (
+        <div className="grid gap-3">
+          <div className="rounded-xl border border-[#40516d] bg-[#1b2438] p-4 text-sm leading-relaxed text-[#d6e7ff]" role="status">
+            تم تفعيل الحساب بنجاح للبريد <bdi className="break-all font-bold text-white">{verifiedEmail || email}</bdi>.
+          </div>
+          <button type="button" className={authPrimary} onClick={() => transition("login")}>الانتقال إلى تسجيل الدخول</button>
+        </div>
+      ) : step === "verify" ? (
         <div className="grid gap-3">
           <div className="grid gap-3 rounded-xl border border-[#40516d] bg-[#1b2438] p-4 text-sm">
             <div className="flex items-center gap-2 font-bold text-[#d6e7ff]">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></svg>
-              رسالة التحقّق · معاينة
+              رسالة تأكيد البريد الإلكتروني
             </div>
-            <p className="text-[#bdc9dc]">إلى: <bdi className="break-all text-white">{email}</bdi></p>
-            <a className={authPrimary} href="#complete-profile" onClick={(event) => { event.preventDefault(); transition("complete"); }}>فتح رابط التحقّق التجريبي <span aria-hidden="true" className="mr-2">←</span></a>
+            <p className="text-[#bdc9dc]">أرسلنا رابط التأكيد إلى: <bdi className="break-all text-white">{email}</bdi></p>
           </div>
-          <p className="text-sm text-[#bdc9dc]">هذه الرسالة للعرض فقط. لم يتم إرسال بريد إلكتروني.</p>
+          <p className="text-sm leading-relaxed text-[#bdc9dc]">افتح الرسالة واضغط على رابط التأكيد. لو لم تجدها، راجع Spam أو Junk.</p>
+          {notice && <p className="text-sm text-[#d6e7ff]" role="status">{notice}</p>}
+          <button type="button" className={authPrimary} onClick={resendVerification} disabled={isSubmitting}>{isSubmitting ? "جارٍ الإرسال..." : "إعادة إرسال رسالة التأكيد"}</button>
           <button type="button" className={`${authLink} justify-self-center`} onClick={() => transition("register")}>تعديل البريد الإلكتروني</button>
         </div>
       ) : step === "success-reset" ? (
@@ -1262,7 +1304,8 @@ function AuthFlow({ step, setStep, onDismiss, rememberedEmail, onLogin, onComple
               </label>
             </div>
           )}
-          <button type="submit" className={authPrimary}>{step === "login" ? "تسجيل الدخول" : step === "register" ? "متابعة إلى التحقّق" : step === "complete" ? "حفظ البيانات والمتابعة" : step === "forgot" ? "متابعة إلى إعادة التعيين" : "تأكيد كلمة المرور الجديدة"}</button>
+          {errors.form && <p className="text-sm text-[#ffaaa6]" role="alert">{errors.form}</p>}
+          <button type="submit" className={authPrimary} disabled={isSubmitting}>{isSubmitting ? "جارٍ إنشاء الحساب..." : step === "login" ? "تسجيل الدخول" : step === "register" ? "إنشاء الحساب وإرسال رسالة التأكيد" : step === "complete" ? "حفظ البيانات والمتابعة" : step === "forgot" ? "متابعة إلى إعادة التعيين" : "تأكيد كلمة المرور الجديدة"}</button>
           {(step === "login" || step === "register") && (
             <p className="text-center text-sm text-[#d4deee]">
               {step === "login" ? "ليس لديك حساب؟ " : "لديك حساب بالفعل؟ "}
@@ -1272,7 +1315,7 @@ function AuthFlow({ step, setStep, onDismiss, rememberedEmail, onLogin, onComple
           {(step === "forgot" || step === "complete") && <button type="button" className={`${authLink} justify-self-center`} onClick={() => transition(step === "forgot" ? "login" : "verify")}>{step === "forgot" ? "العودة لتسجيل الدخول" : "العودة إلى رسالة التحقّق"}</button>}
         </form>
       )}
-      {(step === "login" || step === "register") && <p className="mt-1 border-t border-[#34425b] pt-3 text-center text-sm text-[#bdc9dc]">معاينة تجريبية · استخدم بيانات وهمية</p>}
+      {step === "login" && <p className="mt-1 border-t border-[#34425b] pt-3 text-center text-sm text-[#bdc9dc]">تسجيل الدخول سيتم ربطه في الخطوة التالية.</p>}
     </>
   );
 
@@ -1292,8 +1335,23 @@ export default function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [createdProfile, setCreatedProfile] = useState<Profile | null>(null);
   const [rememberedEmail, setRememberedEmail] = useState("");
+  const [verifiedEmail, setVerifiedEmail] = useState("");
   const afterAuth = useRef<(() => void) | null>(null);
   const origin = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!supabase) return;
+    const verificationRedirect = new URLSearchParams(window.location.search).get("verified") === "1";
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (verificationRedirect && session?.user.email_confirmed_at) {
+        setVerifiedEmail(session.user.email ?? "");
+        setStep("verified");
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
   const openAuth = (next: "login" | "register", onComplete?: () => void) => {
     origin.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     afterAuth.current = onComplete ?? null;
@@ -1331,7 +1389,25 @@ export default function App() {
   return (
     <AccountContext.Provider value={{ profile, signOut: () => setProfile(null) }}>
       <div hidden={step === "complete"}>{page === "quiz" ? <PathQuiz onRequestAccount={(done) => openAuth("register", done)} /> : <Home />}</div>
-      {step && <AuthFlow step={step} setStep={setStep} onDismiss={dismiss} rememberedEmail={rememberedEmail}
+      {step && <AuthFlow step={step} setStep={setStep} onDismiss={dismiss} rememberedEmail={rememberedEmail} verifiedEmail={verifiedEmail}
+        onRegister={async (email, password) => {
+          if (!supabase) return { error: "إعدادات Supabase غير مكتملة. أضف VITE_SUPABASE_URL وVITE_SUPABASE_ANON_KEY إلى ملف .env.local." };
+          const { error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: `${window.location.origin}/?verified=1` },
+          });
+          return error ? { error: error.message } : {};
+        }}
+        onResendVerification={async (email) => {
+          if (!supabase) return { error: "إعدادات Supabase غير مكتملة." };
+          const { error } = await supabase.auth.resend({
+            type: "signup",
+            email,
+            options: { emailRedirectTo: `${window.location.origin}/?verified=1` },
+          });
+          return error ? { error: error.message } : {};
+        }}
         onLogin={(email, remember) => { setRememberedEmail(remember ? email : ""); finish(createdProfile?.email === email ? createdProfile : { email, firstName: "متعلّم", lastName: "", birthDate: "" }); }}
         onComplete={(next) => { setCreatedProfile(next); finish(next); }} />}
     </AccountContext.Provider>
