@@ -482,3 +482,164 @@
 .logo img{width:124px;height:58px;max-width:none;object-fit:contain}
 .logo-compact img{width:112px;height:52px}
 @media(max-width:621px){.logo img{width:104px;height:49px}.logo-compact img{width:96px;height:45px}}
+
+
+/* Responsive layout pass - mobile and tablet */
+@media (max-width: 900px) {
+  html, body, #root { width: 100%; max-width: 100%; overflow-x: clip; }
+  .shell { width: min(100% - 32px, 720px); }
+  .site-header { padding-top: 10px; }
+  .nav-shell { gap: 12px; padding-inline: 12px; }
+  .site-header nav.nav-open { z-index: 40; max-height: calc(100dvh - 100px); overflow-y: auto; }
+  .hero { min-height: auto; padding: 116px 0 48px; }
+  .hero-layout { width: 100%; grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .hero-content { width: 100%; align-items: center; text-align: center; }
+  .hero h1 { max-width: 760px; }
+  .hero p { max-width: 620px; }
+  .hero-visual { width: min(100%, 645px); min-height: 0; aspect-ratio: 645 / 500; margin-inline: auto; transform: none; }
+  .coding-illustration { left: 50%; top: 0; transform: translateX(-50%) scale(.78); transform-origin: top center; }
+  .hero-visual:before { width: min(100%,510px); height: auto; aspect-ratio: 1; left: 50%; transform: translateX(-50%); }
+  .visual-orbit { left: 50%; transform: translateX(-50%) scale(.78); transform-origin: top center; }
+  .orbit-two { transform: translateX(-50%) scale(.62); }
+  .floating-code-a { right: 2%; top: 8%; }
+  .floating-code-b { left: 1%; top: 55%; }
+  .floating-code-c { right: 2%; bottom: 4%; }
+  .about-grid, .about-section { grid-template-columns: minmax(0,1fr); }
+  .about-visual { grid-column: 1; grid-row: 2; width: min(100%,566px); min-height: 300px; margin-inline: auto; }
+  .about-illustration { left: 50%; transform: translateX(-50%) scale(.78); transform-origin: top center; }
+  .about-content { grid-column: 1; grid-row: 1; text-align: center; }
+  .about-content>p { margin-inline: auto; }
+  .about-content ul { width: min(100%,560px); margin-inline: auto; text-align: right; }
+  .steps, .tracks-grid, .testimonials { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .tracks-heading { flex-wrap: wrap; }
+  .track-modal { width: min(100%,720px); max-height: calc(100dvh - 24px); overflow-y: auto; }
+  .quiz-workspace { width: min(100% - 32px,720px); grid-template-columns: minmax(0,1fr); }
+  .quiz-sidebar { min-width: 0; }
+  .quiz-main, .quiz-result-card, .quiz-analysis { min-width: 0; }
+  .roadmap-dashboard { min-width: 0; }
+  .roadmap-content, .roadmap-main { min-width: 0; width: 100%; }
+}
+
+@media (max-width: 620px) {
+  .shell { width: calc(100% - 28px); }
+  .nav-shell { height: 58px; border-radius: 14px; }
+  .logo img { width: 104px; height: 49px; }
+  .logo span { font-size: 16px; }
+  .menu { font-size: 22px; padding: 6px; }
+  .hero { min-height: 0; padding: 100px 0 34px; }
+  .hero-badge, .eyebrow { font-size: 11px; }
+  .hero h1 { margin: 18px 0 14px; font-size: clamp(30px, 8.5vw, 40px); line-height: 1.35; }
+  .hero p { font-size: 14px; line-height: 1.9; }
+  .hero-actions { width: 100%; flex-direction: column; gap: 10px; margin-top: 22px; }
+  .hero-actions .btn { width: 100%; min-height: 50px; padding-inline: 18px; }
+  .hero-highlights { flex-wrap: wrap; gap: 10px 16px; margin-top: 20px; font-size: 11px; }
+  .hero-stats { width: 100%; justify-content: center; margin-top: 24px; }
+  .hero-stats>div { padding-inline: 12px; }
+  .hero-stats strong { font-size: 17px; }
+  .hero-stats span { font-size: 10px; }
+  .hero-visual { width: 100%; min-height: 0; aspect-ratio: 1.15 / 1; margin: 12px auto 0; overflow: hidden; }
+  .coding-illustration { left: 50%; top: 0; transform: translateX(-50%) scale(.52); }
+  .visual-orbit { top: 8%; transform: translateX(-50%) scale(.55); }
+  .orbit-two { transform: translateX(-50%) scale(.44); }
+  .floating-code { gap: 6px; padding: 7px 9px; border-radius: 10px; }
+  .floating-code>i { width: 28px; height: 28px; font-size: 10px; }
+  .floating-code b { font-size: 10px; }
+  .floating-code small { font-size: 8px; }
+  .floating-code-a { top: 5%; right: 0; }
+  .floating-code-b { top: 54%; left: 0; }
+  .floating-code-c { bottom: 3%; right: 0; }
+  .section { padding-block: 64px; }
+  .steps-section { padding-top: 76px; padding-bottom: 70px; }
+  .section-title { margin-bottom: 28px; }
+  .section-title h2, .tracks-heading .eyebrow, .tracks-heading h2 { font-size: clamp(25px,7vw,31px); line-height: 1.4; }
+  .section-title p { font-size: 14px; }
+  .about-grid { gap: 12px; }
+  .about-card { padding: 26px 20px; }
+  .about-content .eyebrow { font-size: 29px; }
+  .about-content>p, .about-content li { font-size: 14px; }
+  .about-visual { min-height: 210px; overflow: hidden; }
+  .about-illustration { left: 50%; top: 0; transform: translateX(-50%) scale(.53); }
+  .steps, .tracks-grid, .testimonials { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .step-card { min-height: 0; padding: 24px 20px; }
+  .track-card, .path-card { min-height: 0; }
+  .track-image { max-width: 100%; }
+  .tracks-heading { display: block; text-align: center; }
+  .tracks-heading>button { width: 100%; margin-top: 16px; }
+  .newsletter { grid-template-columns: minmax(0,1fr); gap: 16px; margin-bottom: 38px; padding: 26px 18px; }
+  .newsletter-content, .newsletter-art { grid-column: 1; min-width: 0; }
+  .newsletter h2 { font-size: 23px; }
+  .newsletter label { width: 100%; gap: 8px; }
+  .newsletter input { min-width: 0; width: 100%; }
+  .newsletter button { flex: 0 0 auto; }
+  .newsletter-art { max-width: 100%; margin: 0; transform: scale(.85); }
+  .footer-main { grid-template-columns: minmax(0,1fr); gap: 26px; padding-block: 38px; }
+  .footer-brand { grid-column: 1; }
+  .footer-bottom { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .footer-bottom div { flex-wrap: wrap; gap: 10px 16px; }
+  .modal-backdrop { padding: 8px; }
+  .track-modal { grid-template-columns: minmax(0,1fr); width: 100%; margin: 0; border-radius: 16px; }
+  .modal-visual { min-height: 150px; max-height: 170px; }
+  .modal-content { padding: 22px 18px; }
+  .modal-content h2 { font-size: 23px; }
+  .quiz-header { height: 76px; padding-inline: 12px; }
+  .quiz-intro { padding-block: 24px 42px; }
+  .quiz-intro-panel { min-height: 0; padding: 42px 16px; }
+  .quiz-intro h1 { font-size: 25px; }
+  .quiz-intro h1 em { font-size: 27px; }
+  .quiz-facts { grid-template-columns: minmax(0,1fr); }
+  .quiz-workspace { width: calc(100% - 24px); padding-block: 24px 42px; gap: 18px; }
+  .quiz-sidebar { padding: 16px 12px; }
+  .quiz-sidebar ol { grid-template-columns: minmax(0,1fr); }
+  .quiz-question h1 { font-size: 20px; overflow-wrap: anywhere; }
+  .quiz-options { grid-template-columns: minmax(0,1fr); }
+  .quiz-navigation { gap: 8px; flex-wrap: wrap; }
+  .quiz-navigation .btn { width: auto; min-width: 0; flex: 1; padding-inline: 12px; }
+  .quiz-summary-actions { flex-wrap: wrap; }
+  .quiz-result { width: calc(100% - 24px); }
+  .quiz-result-ranking>div { grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+  .quiz-result-ranking>div>*:last-child { display: none; }
+  .analysis-panel, .quiz-account-card, .success-card { width: calc(100% - 24px); max-width: 100%; padding: 24px 16px; }
+  .analysis-tasks>div { grid-template-columns: 36px minmax(0,1fr); height: auto; min-height: 68px; }
+  .analysis-tasks>div>*:last-child { grid-column: 2; }
+  .field-row { grid-template-columns: minmax(0,1fr); }
+  .roadmap-dashboard { padding: 0 0 76px; }
+  .roadmap-content { padding: 0 12px 24px; }
+  .roadmap-topbar { min-height: 58px; height: auto; padding: 8px 10px; flex-direction: row; align-items: center; gap: 8px; }
+  .roadmap-top-actions { gap: 6px; }
+  .roadmap-top-profile { font-size: 11px; }
+  .roadmap-page-body { gap: 14px; padding-top: 14px; }
+  .roadmap-course-card { min-height: 0; padding: 18px 22px 18px 14px; }
+  .roadmap-course-info { width: 100%; }
+  .roadmap-course-info h2 { font-size: 21px; line-height: 1.5; overflow-wrap: anywhere; }
+  .roadmap-course-info>p { font-size: 12px; line-height: 1.8; }
+  .roadmap-section-heading h2 { font-size: 21px; }
+  .roadmap-phase-toggle { grid-template-columns: 36px minmax(0,1fr) 28px; gap: 8px; padding: 12px 9px; }
+  .roadmap-phase-number { width: 36px; height: 36px; }
+  .roadmap-phase-toggle h3, .roadmap-phase.open .roadmap-phase-toggle h3 { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+  .roadmap-phase-toggle p { font-size: 10px; line-height: 1.6; }
+  .roadmap-lesson { grid-template-columns: 30px minmax(0,1fr); gap: 8px; padding: 8px; }
+  .roadmap-lesson b { white-space: normal; overflow-wrap: anywhere; font-size: 12px; }
+  .roadmap-lesson>div { min-width: 0; flex-wrap: wrap; }
+  .roadmap-lesson-action { width: 100%; grid-column: 2; }
+  .roadmap-sidebar nav { overflow-x: auto; justify-content: space-around; }
+}
+
+@media (max-width: 380px) {
+  .shell { width: calc(100% - 22px); }
+  .hero h1 { font-size: 29px; }
+  .hero-visual { aspect-ratio: 1 / 1; }
+  .hero-stats>div { padding-inline: 8px; }
+  .hero-stats strong { font-size: 15px; }
+  .floating-code { transform: scale(.88); }
+  .quiz-navigation .btn { font-size: 12px; }
+  .roadmap-top-profile { display: none; }
+  .roadmap-home-link { width: 36px; }
+}
+
+/* Prevent long content and media from forcing a mobile-width overflow */
+@media (max-width: 900px) {
+  img, video, canvas, svg { max-width: 100%; }
+  .home, .section, .quiz-page, .quiz-analysis-page, .roadmap-dashboard { min-width: 0; }
+  .hero-layout > *, .about-grid > *, .newsletter > *, .footer-main > *, .quiz-workspace > *, .roadmap-dashboard > * { min-width: 0; }
+  h1, h2, h3, p, button, a { overflow-wrap: break-word; }
+}
