@@ -63,6 +63,7 @@
 .btn:before{content:"";position:absolute;inset:-80% auto -80% -45%;width:28%;background:rgba(255,255,255,.35);transform:skewX(-18deg);transition:left .55s ease}.btn:hover:before{left:120%}
 .btn:hover{transform:translateY(-2px)}
 .btn:active{transform:translateY(1px) scale(.99)}
+.btn:disabled,.btn:disabled:hover{background:#303b4d;border:1px solid #465267;color:#9aa6b8;box-shadow:none;cursor:not-allowed;transform:none;opacity:1}.btn:disabled:before{display:none}
 .btn:focus-visible,.otp input:focus-visible{outline:3px solid rgba(127,184,244,.3);outline-offset:2px}
 .btn-primary{color:#0b111e;background:linear-gradient(135deg,var(--lime-2),var(--lime));box-shadow:0 12px 32px rgba(229,242,86,.16)}
 .btn-primary:hover{box-shadow:0 14px 38px rgba(229,242,86,.28)}
