@@ -10,7 +10,6 @@ export const supabase =
           autoRefreshToken: true,
           persistSession: true,
           detectSessionInUrl: true,
-          flowType: "pkce",
         },
       })
     : null;
