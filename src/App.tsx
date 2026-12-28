@@ -300,9 +300,8 @@ const faqs = [
 
 function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <button className="logo" onClick={() => navigate("home")} aria-label="مسار - الرئيسية">
-      <img src="/assets/ac3d9.svg" alt="" />
-      {!compact && <span>مَسَار</span>}
+    <button className={`logo ${compact ? "logo-compact" : ""}`} onClick={() => navigate("home")} aria-label="مسار - الرئيسية">
+      <img src="/masar-logo.webp" alt="شعار مسار" />
     </button>
   );
 }
