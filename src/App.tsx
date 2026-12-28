@@ -1119,7 +1119,7 @@ const authCopy: Record<AuthStep, [string, string]> = {
   register: ["أنشئ حسابك", "ابدأ رحلتك مع مَسَار باستخدام بريدك الإلكتروني."],
   verify: ["تحقّق من بريدك الإلكتروني", "أرسلنا رسالة تأكيد إلى بريدك. افتح صندوق الوارد واضغط على رابط التأكيد لتفعيل حسابك."],
   verified: ["تم تأكيد بريدك الإلكتروني", "أصبح حسابك جاهزًا. يمكنك الآن الانتقال إلى تسجيل الدخول."],
-  complete: ["أكمل بياناتك", "تم التحقق من بريدك في المحاكاة. عرّفنا بنفسك لنرحّب بك في مَسَار."],
+  complete: ["أكمل بياناتك", "تم تأكيد بريدك الإلكتروني بنجاح. أدخل بياناتك الأساسية لإنشاء ملفك الشخصي في مَسَار."],
   forgot: ["نسيت كلمة المرور؟", "أدخل بريدك ثم تابع إلى إعادة التعيين التجريبية. لن يُرسل بريد حقيقي."],
   reset: ["تعيين كلمة مرور جديدة", "اختر كلمة مرور تجريبية وأكّدها للمتابعة."],
   "success-reset": ["اكتملت محاكاة إعادة التعيين", "لم تُحفظ أو تُغيّر أي كلمة مرور فعلية."],
@@ -1168,7 +1168,7 @@ function AuthFlow({ step, setStep, onDismiss, rememberedEmail, verifiedEmail, on
   onLogin: (email: string, remember: boolean) => void;
   onRegister: (email: string, password: string) => Promise<{ error?: string }>;
   onResendVerification: (email: string) => Promise<{ error?: string }>;
-  onComplete: (profile: Profile) => void;
+  onComplete: (profile: Profile) => Promise<{ error?: string }>;
 }) {
   const [email, setEmail] = useState(step === "login" ? rememberedEmail : "");
   const [remember, setRemember] = useState(Boolean(rememberedEmail));
@@ -1184,7 +1184,7 @@ function AuthFlow({ step, setStep, onDismiss, rememberedEmail, verifiedEmail, on
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
     if (step === "complete") window.scrollTo({ top: 0, behavior: "instant" });
-    if (step === "verified" && verifiedEmail) setEmail(verifiedEmail);
+    if ((step === "verified" || step === "complete") && verifiedEmail) setEmail(verifiedEmail);
   }, [step, verifiedEmail]);
 
   const resendVerification = async () => {
@@ -1215,7 +1215,7 @@ function AuthFlow({ step, setStep, onDismiss, rememberedEmail, verifiedEmail, on
     if (step === "complete") {
       if (!firstName) next.firstName = "أدخل اسمك الأول.";
       if (!lastName) next.lastName = "أدخل اسمك الأخير.";
-      if (!birthDate || birthDate < "1900-01-01" || birthDate > maxDate) next.birthDate = "أدخل تاريخ ميلاد صحيحًا لا يتجاوز اليوم.";
+      if (birthDate && (birthDate < "1900-01-01" || birthDate > maxDate)) next.birthDate = "أدخل تاريخ ميلاد صحيحًا لا يتجاوز اليوم.";
     }
     setErrors(next);
     const firstError = Object.keys(next)[0];
@@ -1237,7 +1237,17 @@ function AuthFlow({ step, setStep, onDismiss, rememberedEmail, verifiedEmail, on
     }
     if (step === "forgot") transition("reset");
     if (step === "reset") transition("success-reset");
-    if (step === "complete") onComplete({ email: address, firstName, lastName, birthDate });
+    if (step === "complete") {
+      setIsSubmitting(true);
+      try {
+        const result = await onComplete({ email: verifiedEmail || address, firstName, lastName, birthDate });
+        if (result.error) setErrors({ form: result.error });
+      } catch {
+        setErrors({ form: "تعذر حفظ بياناتك الآن. حاول مرة أخرى." });
+      } finally {
+        setIsSubmitting(false);
+      }
+    }
   };
 
   const fields = [
@@ -1265,7 +1275,7 @@ function AuthFlow({ step, setStep, onDismiss, rememberedEmail, verifiedEmail, on
           <div className="rounded-xl border border-[#40516d] bg-[#1b2438] p-4 text-sm leading-relaxed text-[#d6e7ff]" role="status">
             تم تفعيل الحساب بنجاح للبريد <bdi className="break-all font-bold text-white">{verifiedEmail || email}</bdi>.
           </div>
-          <button type="button" className={authPrimary} onClick={() => transition("login")}>الانتقال إلى تسجيل الدخول</button>
+          <button type="button" className={authPrimary} onClick={() => transition("complete")}>استكمال بيانات الحساب</button>
         </div>
       ) : step === "verify" ? (
         <div className="grid gap-3">
@@ -1305,7 +1315,7 @@ function AuthFlow({ step, setStep, onDismiss, rememberedEmail, verifiedEmail, on
             </div>
           )}
           {errors.form && <p className="text-sm text-[#ffaaa6]" role="alert">{errors.form}</p>}
-          <button type="submit" className={authPrimary} disabled={isSubmitting}>{isSubmitting ? "جارٍ إنشاء الحساب..." : step === "login" ? "تسجيل الدخول" : step === "register" ? "إنشاء الحساب وإرسال رسالة التأكيد" : step === "complete" ? "حفظ البيانات والمتابعة" : step === "forgot" ? "متابعة إلى إعادة التعيين" : "تأكيد كلمة المرور الجديدة"}</button>
+          <button type="submit" className={authPrimary} disabled={isSubmitting}>{isSubmitting ? (step === "complete" ? "جارٍ حفظ البيانات..." : "جارٍ إنشاء الحساب...") : step === "login" ? "تسجيل الدخول" : step === "register" ? "إنشاء الحساب وإرسال رسالة التأكيد" : step === "complete" ? "حفظ البيانات والمتابعة" : step === "forgot" ? "متابعة إلى إعادة التعيين" : "تأكيد كلمة المرور الجديدة"}</button>
           {(step === "login" || step === "register") && (
             <p className="text-center text-sm text-[#d4deee]">
               {step === "login" ? "ليس لديك حساب؟ " : "لديك حساب بالفعل؟ "}
@@ -1345,7 +1355,7 @@ export default function App() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (verificationRedirect && session?.user.email_confirmed_at) {
         setVerifiedEmail(session.user.email ?? "");
-        setStep("verified");
+        setStep("complete");
         window.history.replaceState({}, document.title, window.location.pathname);
       }
     });
@@ -1409,7 +1419,43 @@ export default function App() {
           return error ? { error: error.message } : {};
         }}
         onLogin={(email, remember) => { setRememberedEmail(remember ? email : ""); finish(createdProfile?.email === email ? createdProfile : { email, firstName: "متعلّم", lastName: "", birthDate: "" }); }}
-        onComplete={(next) => { setCreatedProfile(next); finish(next); }} />}
+        onComplete={async (next) => {
+          try {
+            const response = await fetch("https://masartest.runasp.net/api/identity/profile", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                firstName: next.firstName,
+                lastName: next.lastName,
+                dateOfBirth: next.birthDate || null,
+              }),
+            });
+
+            if (!response.ok) {
+              let message = "حدث خطأ أثناء حفظ بياناتك.";
+              const responseText = await response.text();
+              if (responseText) {
+                try {
+                  const problem = JSON.parse(responseText) as { detail?: string; title?: string };
+                  message = problem.detail || problem.title || message;
+                } catch {
+                  message = responseText;
+                }
+              }
+              if (response.status === 409) message = "يوجد ملف شخصي مسجل بالفعل لهذا الحساب.";
+              return { error: message };
+            }
+
+            setCreatedProfile(next);
+            finish(next);
+            return {};
+          } catch (error) {
+            if (error instanceof TypeError) {
+              return { error: "تعذر الاتصال بالخادم. قد تكون المشكلة في الاتصال أو إعدادات CORS في الـ Backend." };
+            }
+            return { error: "حدث خطأ غير متوقع أثناء حفظ بياناتك." };
+          }
+        }} />}
     </AccountContext.Provider>
   );
 }
