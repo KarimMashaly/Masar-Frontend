@@ -4,7 +4,7 @@ import { supabase } from "./lib/supabase";
 type Page = "home" | "quiz";
 type AuthStep = "login" | "register" | "verify" | "verified" | "complete" | "forgot" | "reset" | "success-reset";
 type Profile = { email: string; firstName: string; lastName: string; birthDate: string };
-const AccountContext = createContext<{ profile: Profile | null; signOut: () => void }>({ profile: null, signOut: () => {} });
+const AccountContext = createContext<{ profile: Profile | null; signOut: () => void }>({ profile: null, signOut: () => { } });
 
 type QuizTrack = "frontend" | "backend" | "mobile" | "testing" | "ai";
 type QuizOption = { label: string; detail: string; track: QuizTrack };
@@ -307,7 +307,7 @@ function Logo({ compact = false }: { compact?: boolean }) {
   );
 }
 
-let navigate: (screen: Page | "login" | "register") => void = () => {};
+let navigate: (screen: Page | "login" | "register") => void = () => { };
 
 function Button({
   children,
@@ -1421,15 +1421,33 @@ export default function App() {
         onLogin={(email, remember) => { setRememberedEmail(remember ? email : ""); finish(createdProfile?.email === email ? createdProfile : { email, firstName: "متعلّم", lastName: "", birthDate: "" }); }}
         onComplete={async (next) => {
           try {
-            const response = await fetch("https://masartest.runasp.net/api/identity/profile", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                firstName: next.firstName,
-                lastName: next.lastName,
-                dateOfBirth: next.birthDate || null,
-              }),
-            });
+            if (!supabase) {
+              throw new Error(
+                "Supabase is not configured. Check your environment variables."
+              );
+            }
+            const { data: { session }, error: sessionError } =
+              await supabase.auth.getSession();
+
+            if (sessionError || !session) {
+              throw new Error("Your session has expired. Please sign in again.");
+            }
+
+            const response = await fetch(
+              "https://masartest.runasp.net/api/identity/profile",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${session.access_token}`,
+                },
+                body: JSON.stringify({
+                  firstName: next.firstName,
+                  lastName: next.lastName,
+                  dateOfBirth: next.birthDate || null,
+                }),
+              }
+            );
 
             if (!response.ok) {
               let message = "حدث خطأ أثناء حفظ بياناتك.";
