@@ -1,0 +1,507 @@
+status: exited
+stdout file: /figaro/tool-output/bash/0/stdout (53957 bytes)
+stderr file: /figaro/tool-output/bash/0/stderr (0 bytes)
+exit code: 0
+
+OUTPUT TRUNCATED: the head-and-tail previews below are INCOMPLETE; the middle is omitted. Complete output is saved at the stdout/stderr paths above. If your task depends on omitted content, you MUST use `read` on the relevant file and follow its continuation offsets through the required content before generating or changing code. Do not guess or infer omitted content from the preview. Reading with bash again can truncate again.
+
+--- stdout (head + tail; full output in file above) ---
+import { FormEvent, useEffect, useRef, useState } from "react";
+
+type Screen =
+  | "home"
+  | "login"
+  | "register"
+  | "forgot"
+  | "otp-register"
+  | "otp-reset"
+  | "reset"
+  | "success-register"
+  | "success-reset";
+
+const tracks = [
+  { title: "Mobile Development", ar: "تطوير تطبيقات الموبايل", description: "تعلم بناء تطبيقات قوية لنظامي iOS وAndroid باستخدام أحدث التقنيات.", image: "/assets/4f6a9.png", color: "#4c8dff" },
+  { title: "Backend Development", ar: "تطوير الخلفيات", description: "بناء الأنظمة السحابية، قواعد البيانات، ومعالجة البيانات المعقدة باحترافية.", image: "/assets/7e7c2.png", color: "#39d6c8" },
+  { title: "Frontend Development", ar: "تطوير الواجهات الأمامية", description: "تحويل التصاميم إلى واجهات تفاعلية جذابة باستخدام React وJavaScript.", image: "/assets/dbee2.png", color: "#ff963c" },
+  { title: "Software Testing", ar: "اختبار البرمجيات", description: "ضمان جودة البرمجيات من خلال الاختبارات اليدوية والآلية.", image: "/assets/4aac0.png", color: "#ff716e" },
+  { title: "Artificial Intelligence", ar: "الذكاء الاصطناعي", description: "استكشاف عالم البيانات، نماذج التنبؤ، وتطبيقات تعلم الآلة المتقدمة.", image: "/assets/27eff.png", color: "#e5f256" },
+];
+
+const faqs = [
+  ["هل أحتاج إلى خبرة برمجية مسبقة للبدء؟", "لا، تبدأ مساراتنا من الأساسيات خطوة بخطوة باللغة العربية، مع تطبيقات عملية من اليوم الأول تناسب المبتدئين تماماً."],
+  ["كيف أختار المسار المناسب لي؟", "نساعدك عبر أسئلة قصيرة لفهم اهتماماتك وأهدافك، ثم نقترح المسار الأقرب لطموحك."],
+  ["هل التعلم يعتمد على المشاهدة فقط أم هناك تطبيق عملي؟", "كل مرحلة تتضمن تمارين ومشاريع عملية تبني بها ملف أعمال حقيقيًا."],
+  ["هل أستطيع التعلم بالسرعة التي تناسب وقتي؟", "نعم، الخطة مرنة ويمكنك متابعة التقدم والعودة إلى أي درس في الوقت المناسب لك."],
+];
+
+function Logo({ compact = false }: { compact?: boolean }) {
+  return (
+    <button className="logo" onClick={() => navigate("home")} aria-label="مسار - الرئيسية">
+      <img src="/assets/ac3d9.svg" alt="" />
+      {!compact && <span>مَسَار</span>}
+    </button>
+  );
+}
+
+let navigate: (screen: Screen) => void = () => {};
+
+function Button({
+  children,
+  variant = "primary",
+  type = "button",
+  onClick,
+  disabled,
+  loading,
+}: {
+  children: React.ReactNode;
+  variant?: "primary" | "secondary" | "ghost";
+  type?: "button" | "submit";
+  onClick?: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+}) {
+  return (
+    <button className={`btn btn-${variant}`} type={type} onClick={onClick} disabled={disabled || loading}>
+      {loading ? <span className="spinner" aria-label="جارٍ التحميل" /> : children}
+    </button>
+  );
+}
+
+function Icon({ children }: { children: React.ReactNode }) {
+  return <span className="field-icon" aria-hidden="true">{children}</span>;
+}
+
+function Field({
+  label,
+  type = "text",
+  value,
+  onChange,
+  error,
+  autoComplete,
+}: {
+  label: string;
+  type?: "text" | "email" | "password";
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+  autoComplete?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  const password = type === "password";
+  return (
+    <label className={`field ${error ? "field-error" : ""}`}>
+      <span className="sr-only">{label}</span>
+      <input
+        type={password && visible ? "text" : type}
+        placeholder={label}
+        value={value}
+        autoComplete={autoComplete}
+        onChange={(event) => onChange(event.target.value)}
+        aria-invalid={Boolean(error)}
+      />
+      <Icon>{type === "email" ? "@" : password ? "⌁" : "◌"}</Icon>
+      {password && (
+        <button type="button" className="reveal" onClick={() => setVisible(!visible)} aria-label={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}>
+          {visible ? "إخفاء" : "إظهار"}
+        </button>
+      )}
+      {error && <small className="error-message">{error}</small>}
+    </label>
+  );
+}
+
+function Header() {
+  const [open, setOpen] = useState(false);
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    setOpen(false);
+  };
+  return (
+    <header className="site-header">
+      <div className="shell nav-shell">
+        <Logo />
+        <nav className={open ? "nav-open" : ""} aria-label="التنقل الرئيسي">
+          <button onClick={() => scrollTo("home")}>الرئيسية</button>
+          <button onClick={() => scrollTo("about")}>عن مسار</button>
+          <button onClick={() => scrollTo("steps")}>لماذا مسار؟</button>
+          <button onClick={() => scrollTo("contact")}>تواصل معنا</button>
+        </nav>
+        <div className="header-actions">
+          <Button variant="secondary" onClick={() => navigate("login")}>تسجيل الدخول</Button>
+          <Button onClick={() => scrollTo("tracks")}>ابدأ التعلم</Button>
+        </div>
+        <button className="menu" onClick={() => setOpen(!open)} aria-label="فتح القائمة">☰</button>
+      </div>
+    </header>
+  );
+}
+
+function SectionTitle({ eyebrow, title, text }: { eyebrow?: string; title: string; text?: string }) {
+  return (
+    <div className="section-title reveal-section">
+      {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+      <h2>{title}</h2>
+      {text && <p>{text}</p>}
+    </div>
+  );
+}
+
+function HeroVisual() {
+  return (
+    <div className="hero-visual" aria-hidden="true">
+      <div className="coding-illustration">
+        <img className="illustration-bg-complete" src="/assets/6a2d0.svg" alt="" />
+        <img className="illustration-bg-simple" src="/assets/bff50.svg" alt="" />
+        <img className="illustration-floor" src="/assets/9ac74.svg" alt="" />
+        <img className="illustration-plant" src="/assets/947ed.svg" alt="" />
+        <img className="illustration-device" src="/assets/fcb16.svg" alt="" />
+        <img className="illustration-character" src="/assets/db6a0.svg" alt="" />
+      </div>
+    </div>
+  );
+}
+
+function AboutVisual() {
+  return (
+    <div className="about-visual" aria-hidden="true">
+      <div className="about-illustration">
+        <img className="about-bg-complete" src="/assets/9959d.svg" alt="" />
+        <img className="about-bg-simple" src="/assets/37264.svg" alt="" />
+        <img className="about-plant" src="/assets/8f582.svg" alt="" />
+        <img className="about-floor" src="/assets/e05f8.svg" alt="" />
+        <img className="about-shadow" src="/assets/ac255.svg" alt="" />
+        <img className="about-device" src="/assets/2332b.svg" alt="" />
+        <img className="about-folders" src="/assets/27ec8.svg" alt="" />
+        <img className="about-character-two" src="/assets/57f0f.svg" alt="" />
+        <img className="about-character-one" src="/assets/5ccae.svg" alt="" />
+      </div>
+    </div>
+  );
+}
+
+function Home() {
+  const [faq, setFaq] = useState(0);
+  const [newsletter, setNewsletter] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    }), { threshold: 0.1, rootMargin: "0px 0px -40px" });
+    document.querySelectorAll(".reveal-section,.motion-reveal").forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <main className="home" id="home">
+      <Header />
+      <section
+        className="hero"
+        onMouseMove={(event) => {
+          const bounds = event.currentTarget.getBoundingClientRect();
+          event.currentTarget.style.setProperty("--mouse-x", `${((event.clientX - bounds.left) / bounds.width - 0.5) * 18}px`);
+          event.currentTarget.style.setProperty("--mouse-y", `${((event.clientY - bounds.top) / bounds.height - 0.5) * 18}px`);
+        }}
+        onMouseLeave={(event) => {
+          event.currentTarget.style.setProperty("--mouse-x", "0px");
+          event.currentTarget.style.setProperty("--mouse-y", "0px");
+        }}
+      >
+        <div className="orb orb-a" /><div className="orb orb-b" /><div className="grid-light" />
+        <div className="hero-layout shell">
+          <div className="hero-content reveal-section">
+            <h1 className="hero-enter-1">لكل طموح وجهة،<br />ولكل بداية <em>مسار</em></h1>
+            <p className="hero-enter-2">لا تدع تعدد الخيارات يشتت خطواتك، مَسار يحل مشكلة التشتت بتوفير خارطة طريق واضحة ومخصصة تأخذك من الصفر إلى الاحتراف في عالم التقنية.</p>
+            <div className="hero-actions hero-enter-3">
+              <Button onClick={() => document.getElementById("tracks")?.scrollIntoView({ behavior: "smooth" })}>اكتشف مسارك <span>←</span></Button>
+              <Button variant="secondary" onClick={() => document.getElementById("steps")?.scrollIntoView({ behavior: "smooth" })}>كيف نتعلم؟ <span className="play">▶</span></Button>
+            </div>
+            <div className="hero-highlights hero-enter-4">
+              <span><i className="status-green" />مجتمع نشط</span>
+              <span><i className="status-blue" />5 مسارات متخصصة</span>
+            </div>
+          </div>
+          <HeroVisual />
+        </div>
+      </section>
+
+      <section className="section steps-section shell" id="steps">
+        <SectionTitle title="٣ خطوات. وبدايتك أوضح." text="رحلة منظمة تنقلك من الحيرة إلى التطبيق العملي بخطوات ثابتة كل يوم." />
+        <div className="steps reveal-section stagger-group">
+          {[
+            ["01", "اكتشف نفسك", "قول لنا بتحب إيه وإيه هدفك، وإزاي بتحب تتعلم عشان نرسم لك البداية الصح."],
+            ["02", "اختار مسارك", "استكشف المجالات المقترحة واختار المسار الأنسب لوقتك وطموحك المهني."],
+            ["03", "ابدأ رحلة التعلّم", "خريطة شخصية وخطوة واضحة، ومشاريع عملية تصنع لك تقدّماً ملموساً كل يوم."],
+          ].map(([num, title, text]) => <article className="step-card motion-reveal" key={num}><div><span>{num}</span><i>✦</i></div><h3>{title}</h3><p>{text}</p></article>)}
+        </div>
+      </section>
+
+      <section className="section about-section shell" id="about">
+        <AboutVisual />
+        <div className="about-content reveal-section">
+          <span className="eyebrow">عن مسار</span>
+          <p>في عالم مليء بالمحتوى التعليمي، يصعب اختيار الطريق الصحيح. مَسَار يحل هذه المشكلة بتوفير خارطة طريق واضحة ومخصصة لكل متعلم.</p>
+          <ul>
+            {["مسارات مهنية موثوقة ومجربة", "دورات منسقة من أفضل المصادر", "تقارير تقدم تفصيلية", "خرائط مهارات تفاعلية", "دعم في كل خطوة من رحلتك"].map((item) => <li key={item}><i>✓</i>{item}</li>)}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section tracks-section" id="tracks">
+        <div className="shell">
+          <div className="tracks-heading reveal-section"><div><span className="eyebrow">المتاحة حالياً</span><h2>المسارات</h2><p>اختر مجالك التقني المفضل وابدأ رحلة احتراف حقيقية.</p></div><button onClick={() => document.getElementById("tracks")?.scrollIntoView({ behavior: "smooth" })}>عرض جميع المسارات ←</button></div>
+          <div className="tracks-grid reveal-section stagger-group">
+            {tracks.map((track, i) => (
+              <article className={`track-card track-${i + 1} motion-reveal`} key={track.title} style={{ "--accent": track.color } as React.CSSProperties}>
+                <div className="track-image"><img src={track.image} alt="" /></div>
+                <div className="track-body"><h3>{track.ar}</h3><small dir="ltr">{track.title}</small><p>{track.description}</p><button>اعرف المزيد <span>←</span></button></div>
+              </article>
+            ))}
+            <article className="path-card motion-reveal">
+              <i>؟</i><h3>لست متأكداً أي مسار تختار؟</h3>
+              <p>أجب على بعض الأسئلة لنحدد لك المسار الذي يناسب شغفك ومهاراتك الحالية.</p>
+              <Button variant="secondary" onClick={() => navigate("register")}>ابدأ اختبار المسار</Button>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="section faq-section shell" id="faq">
+        <SectionTitle eyebrow="إجابات واضحة" title="الأسئلة الشائعة" />
+        <div className="faq-list reveal-section">
+          {faqs.map(([question, answer], index) => (
+            <article className={faq === index ? "open" : ""} key={question}>
+              <button onClick={() => setFaq(faq === index ? -1 : index)}><b>{question}</b><span>{faq === index ? "−" : "+"}</span></button>
+              <div><p>{answer}</p></div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="section testimonials-section shell">
+        <SectionTitle eyebrow="من مجتمع مسار" title="قصص بدأت بخطوة" text="آلاف المتعلمين يطورون مهاراتهم كل يوم. هذه بعض تجاربهم." />
+        <div className="testimonials reveal-section stagger-group">
+          {[
+            ["سارة المنصور", "مهندسة جودة برمجيات", "كنت تايهة بين عشرات الكورسات، لكن خريطة المهارات في مسار خلتني أركز على اللي سوق العمل محتاجه فعلاً."],
+            ["عمر خالد", "مطور برمجيات", "بعد شهرين فقط قدرت أبني بورتفوليو قوي وأتأهل لشغل في المجال. المجتمع هنا فرق جداً معي."],
+            ["مريم سامح", "مصممة منتجات", "أول مرة أحس إن المحتوى العربي معمول بالجودة دي. المسار واضح والتطبيقات عملية فعلاً."],
+          ].map(([name, role, quote]) => <article className="motion-reveal" key={name}><span className="quote-mark">”</span><p>“{quote}”</p><footer><div><b>{name}</b><span>{role}</span></div><i>{name[0]}</i><div className="stars">★★★★★</div></footer></article>)}
+        </div>
+        <div className="testimonial-cta reveal-section"><p>اختر المسار الذي يناسبك وابدأ اليوم، أول ثلاثة دروس متاحة مجاناً.</p><Button onClick={() => navigate("register")}>ابدأ التعلم مجاناً <span>←</span></Button></div>
+      </section>
+
+      <section className="newsletter shell reveal-section" id="contact">
+        <div className="newsletter-art" aria-hidden="true"><img src="/assets/5351c.svg" alt="" /></div>
+        <div className="newsletter-content">
+          <h2>ابقَ على تواصل معنا<br /><em>ليصلك</em> كل جديد من مسار!</h2>
+          <form onSubmit={(event) => { event.preventDefault(); if (newsletter.includes("@")) setSubscribed(true); }}>
+            <label><span>@</span><input type="email" value={newsletter} onChange={(event) => { setNewsletter(event.target.value); setSubscribed(false); }} placeholder="بريدك الإلكتروني" aria-label="بريدك الإلكتروني" /><button type="submit">تأكيد</button></label>
+            <p>{subscribed ? "تم اشتراكك بنجاح. نراك في رسالتنا القادمة." : "انضم إلى مجتمع مسار، واستقبل أحدث المسارات التعليمية والفرص والمحتوى الذي يساعدك على تطوير مهاراتك ومواصلة رحلتك."}</p>
+          </form>
+        </div>
+      </section>
+      <Footer />
+    </main>
+  );
+}
+
+function Footer({ simple = false }: { simple?: boolean }) {
+  return (
+    <footer className={`footer ${simple ? "footer-simple" : ""}`}>
+      <div className="shell footer-main">
+        <div className="footer-brand"><Logo /><p>منصتك الذكية لاكتشاف المسار المهني وبناء مهاراتك بطريقة منظمة وممتعة.</p><div className="socials"><a>f</a><a>in</a><a>𝕏</a></div></div>
+        {!simple && <><div><h4>روابط سريعة</h4><a href="#about">عن مَسَار</a><a href="#tracks">المسارات</a><a href="#faq">الأسئلة الشائعة</a></div><div><h4>الموارد</h4><a>مكتبة الدورات</a><a>المدونة</a><a>مركز المساعدة</a></div><div><h4>تواصل معنا</h4><a>info@masar.sa</a><a>مصر</a></div></>}
+      </div>
+      <div className="shell footer-bottom"><span>© 2026 مَسَار. جميع الحقوق محفوظة.</span><div><a>سياسة الخصوصية</a><a>شروط الاستخدام</a><a>ملفات تعريف الارتباط</a></div></div>
+    </footer>
+  );
+}
+
+function AuthLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="auth-page">
+      <div className="auth-orb auth-orb-a" /><div className="auth-orb auth-orb-b" />
+      <button className="back-home" onClick={() => navigate("home")}><span>‹</span> العودة للرئيسية</button>
+      <div className="auth-wrap">{children}</div>
+      <Footer simple />
+    </main>
+  );
+}
+
+function AuthCard({ title, subtitle, children, compact = false }: { title: string; subtitle: string; children: React.ReactNode; compact?: boolean }) {
+  return <section className={`auth-card ${compact ? "compact" : ""}`}><div className="auth-mark"><Logo compact /></div><header><h1>{title}</h1><p>{subtitle}</p></header>{children}</section>;
+}
+
+function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(true);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const next: Record<string, string> = {};
+    if (!email.includes("@")) next.email = "أدخل بريدًا إلكترونيًا صحيحًا";
+    if (password.length < 6) next.password = "كلمة المرور يجب ألا تقل عن 6 أحرف";
+    setErrors(next);
+    if (!Object.keys(next).length) { setLoading(true); setTimeout(() => navigate("home"), 700); }
+--- CSS HOME ---
+@import 'tailwindcss';
+
+@font-face{font-family:"Noto Sans Arabic:Regular";src:url("https://static.figma.com/font/NotoSansArabic-VF_2") format("woff2");font-style:normal;font-weight:400}
+@font-face{font-family:"Noto Sans Arabic:Medium";src:url("https://static.figma.com/font/NotoSansArabic-VF_2") format("woff2");font-style:normal;font-weight:500}
+
+:root{
+  --bg:#020b18;--surface:#121a30;--surface-2:#141d2f;--surface-3:#243052;
+  --text:#f8fafc;--muted:#90a1b9;--line:#27344d;--lime:#e5f256;--lime-2:#f1ff70;
+  --blue:#7fb8f4;--danger:#ff7c79;--radius:18px;--shadow:0 24px 80px rgba(0,0,0,.35);
+  --font-primary:"IBM Plex Sans Arabic","Noto Sans Arabic:Regular",sans-serif;
+  --type-h1:clamp(48px,5vw,60px);--type-h2:clamp(32px,4vw,38px);--type-h3:20px;
+  --type-body:16px;--type-small:14px
+}
+@layer base{
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;background:var(--bg)}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-primary);font-size:var(--type-body);line-height:1.7;direction:rtl}
+  button,input{font:inherit}
+  button,a{cursor:pointer}
+  button{color:inherit}
+  h1,h2,h3,h4,p{margin:0}
+}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.shell{width:min(1200px,calc(100% - 48px));margin-inline:auto}
+.site-header{position:absolute;top:0;right:0;left:0;z-index:30;padding-top:24px}
+.nav-shell{height:68px;display:flex;align-items:center;gap:34px;padding:0 18px;border:1px solid rgba(255,255,255,.08);border-radius:20px;background:rgba(10,16,29,.7);backdrop-filter:blur(18px);box-shadow:0 18px 50px rgba(0,0,0,.16)}
+.logo{border:0;background:none;display:flex;align-items:center;gap:10px;padding:0;margin-left:auto}
+.logo img{width:42px;height:37px;object-fit:contain}
+.logo span{font-family:var(--font-primary);font-size:20px;font-weight:700}
+.site-header nav{display:flex;gap:30px}
+.site-header nav button{position:relative;border:0;background:none;color:#cdd7e7;font-size:14px;padding:12px 0}
+.site-header nav button:after{content:"";position:absolute;right:0;bottom:5px;width:0;height:2px;background:var(--lime);transition:.3s}
+.site-header nav button:hover:after{width:100%}
+.header-actions{display:flex;gap:10px;margin-right:auto}
+.menu{display:none;border:0;background:none;font-size:24px}
+.btn{min-height:48px;border:0;border-radius:12px;padding:11px 24px;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:var(--font-primary);font-weight:600;transition:transform .25s,box-shadow .25s,background .25s,border-color .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn:focus-visible,.field:focus-within,.otp input:focus-visible{outline:3px solid rgba(127,184,244,.3);outline-offset:2px}
+.btn-primary{color:#0b111e;background:linear-gradient(135deg,var(--lime-2),var(--lime));box-shadow:0 12px 32px rgba(229,242,86,.16)}
+.btn-primary:hover{box-shadow:0 14px 38px rgba(229,242,86,.28)}
+.btn-secondary{background:rgba(20,29,47,.75);border:1px solid #35435f;color:var(--text)}
+.btn-secondary:hover{border-color:#657da9;background:#18243a}
+.hero{--mouse-x:0px;--mouse-y:0px;position:relative;min-height:880px;overflow:hidden;display:flex;align-items:center;padding-top:112px;background:radial-gradient(circle at 78% 28%,rgba(30,69,125,.24),transparent 32%),radial-gradient(circle at 38% 60%,#0d1d35 0,rgba(7,11,19,0) 46%),var(--bg)}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(127,184,244,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(127,184,244,.045) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(to bottom,#000,transparent 85%);animation:grid-breathe 8s ease-in-out infinite alternate}
+.hero:after{content:"";position:absolute;right:-10%;bottom:-35px;width:120%;height:270px;background:radial-gradient(ellipse at center bottom,rgba(46,126,218,.58),transparent 65%);filter:blur(26px);opacity:.62;animation:horizon-glow 7s ease-in-out infinite alternate}
+.grid-light{position:absolute;inset:45% -10% -30%;background-image:linear-gradient(rgba(127,184,244,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(127,184,244,.06) 1px,transparent 1px);background-size:70px 70px;transform:perspective(500px) rotateX(62deg) translate(var(--mouse-x),var(--mouse-y));mask-image:linear-gradient(transparent,#000);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.3;animation:drift 12s ease-in-out infinite alternate}
+.orb-a{width:400px;height:400px;background:#1b6fd1;right:-100px;top:160px}.orb-b{width:280px;height:280px;background:#bcde3e;left:10%;top:25%;animation-delay:-5s;opacity:.1}
+@keyframes drift{to{transform:translate3d(-60px,60px,0) scale(1.15)}}
+@keyframes grid-breathe{to{opacity:.45;transform:scale(1.025)}}
+@keyframes horizon-glow{to{opacity:.86;transform:translateY(-12px) scaleX(.95)}}
+.hero-layout{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:28px}
+.hero-content{position:relative;z-index:3;text-align:right;display:flex;align-items:flex-start;flex-direction:column}
+.hero-badge,.eyebrow{color:var(--lime);font-size:13px;font-weight:600;letter-spacing:.03em}
+.hero-badge{display:inline-flex;gap:9px;align-items:center;padding:8px 14px;background:rgba(229,242,86,.07);border:1px solid rgba(229,242,86,.22);border-radius:999px}
+.hero-badge i{width:7px;height:7px;background:var(--lime);border-radius:50%;box-shadow:0 0 14px var(--lime);animation:status-pulse 2s ease-in-out infinite}
+@keyframes status-pulse{50%{box-shadow:0 0 0 7px rgba(229,242,86,0),0 0 18px var(--lime)}}
+.hero h1{font-family:var(--font-primary);font-size:var(--type-h1);font-weight:700;line-height:1.2;letter-spacing:0;margin:24px 0 18px;max-width:670px}
+.hero h1 em{font-style:normal;color:var(--lime);position:relative;text-shadow:0 0 45px rgba(
+
+[truncated: omitted lines 401-416 (2827 bytes, bytes 25566-28392)]
+
+x}
+.visual-orbit{position:absolute;border:1px solid rgba(127,184,244,.16);border-radius:50%;left:75px;top:55px;width:470px;height:470px}.visual-orbit:after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 20px var(--lime);left:50%;top:-4px}.orbit-one{animation:orbit-spin 18s linear infinite}.orbit-two{transform:scale(.78);border-style:dashed;animation:orbit-spin 13s linear infinite reverse}
+@keyframes orbit-spin{to{transform:rotate(360deg)}}@keyframes orbit-spin-small{to{transform:scale(.78) rotate(360deg)}}
+.orbit-two{animation-name:orbit-spin-small}
+.floating-code{position:absolute;z-index:4;display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid rgba(142,167,255,.25);border-radius:14px;background:linear-gradient(135deg,rgba(30,39,59,.9),rgba(20,29,47,.72));backdrop-filter:blur(14px);box-shadow:0 14px 36px rgba(0,0,0,.25);animation:chip-float 5s ease-in-out infinite}
+.floating-code>i{font-family:var(--font-primary);font-style:normal;width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#243b5b;color:var(--blue);font-size:12px;font-weight:700}.floating-code span{display:flex;flex-direction:column}.floating-code b{font-size:13px}.floating-code small{font-size:10px;color:var(--muted);margin-top:3px}.floating-code-a{right:6%;top:66px}.floating-code-b{left:0;top:295px;animation-delay:-1.7s}.floating-code-b>i{background:rgba(229,242,86,.14);color:var(--lime)}.floating-code-c{right:5%;bottom:42px;animation-delay:-3.1s}.floating-code-c>i{background:rgba(118,209,155,.13);color:#76d19b}
+@keyframes chip-float{50%{transform:translateY(-9px)}}
+.tech-marquee{position:relative;z-index:5;overflow:hidden;border-block:1px solid rgba(142,167,255,.12);background:rgba(9,15,26,.78);padding:16px 0;direction:ltr}
+.marquee-track{display:flex;width:max-content;gap:12px;animation:marquee 28s linear infinite}.tech-marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-track span{display:flex;align-items:center;gap:10px;min-width:max-content;padding:10px 18px;border:1px solid #26344b;border-radius:999px;background:#101827;color:#cbd7e8;font-family:var(--font-primary);font-size:13px;font-weight:600;transition:.25s}.marquee-track span:hover{color:var(--lime);border-color:rgba(229,242,86,.45);transform:translateY(-2px);box-shadow:0 8px 24px rgba(229,242,86,.08)}.marquee-track i{font-style:normal;color:var(--lime)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.marquee-fade{position:absolute;z-index:2;top:0;bottom:0;width:130px;pointer-events:none}.marquee-fade-right{right:0;background:linear-gradient(90deg,transparent,var(--bg))}.marquee-fade-left{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
+.section{padding-block:110px}
+.about-grid{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:stretch}
+.about-grid:before{content:"";position:absolute;z-index:-1;width:420px;height:420px;right:-260px;top:10%;border-radius:50%;background:rgba(127,184,244,.12);filter:blur(100px);animation:section-aura 10s ease-in-out infinite alternate}
+@keyframes section-aura{to{transform:translate3d(-35px,35px,0) scale(1.12);opacity:.55}}
+.challenge h2,.about-card h2{font-family:var(--font-primary);font-size:clamp(32px,4vw,48px);font-weight:700;line-height:1.2;margin:10px 0 28px}
+.problem{height:68px;border:1px solid var(--surface-3);background:rgba(20,29,47,.68);border-radius:14px;padding:0 18px;display:flex;align-items:center;gap:16px;margin-top:12px;transition:transform .45s cubic-bezier(.2,.75,.25,1),border-color .3s,background .3s,box-shadow .3s}
+.problem:hover{border-color:#4f688f;transform:translateX(-5px);background:#162136}.problem span{color:var(--blue);font-weight:700}.problem b{font-size:16px}.problem i{font-style:normal;margin-right:auto;width:34px;height:34px;display:grid;place-items:center;background:var(--surface-3);border-radius:50%}
+.about-card{position:relative;overflow:hidden;padding:42px;border:1px solid #2a3852;background:linear-gradient(145deg,#151f32,#0e1626);border-radius:24px;box-shadow:var(--shadow)}
+.card-glow{position:absolute;width:220px;height:220px;right:-90px;top:-80px;background:var(--blue);filter:blur(90px);opacity:.14}
+.about-card p{color:var(--muted);line-height:1.9}.about-card ul{list-style:none;padding:0;display:grid;gap:15px;margin:27px 0}.about-card li{display:flex;gap:12px;align-items:center}.about-card li i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(229,242,86,.12);color:var(--lime);font-size:12px}.about-card .btn{width:100%}
+.section-title{text-align:center;max-width:680px;margin:0 auto 48px}.section-title h2{font-family:var(--font-primary);font-size:var(--type-h2);font-weight:700;line-height:1.2;margin:10px 0 8px}.section-title p{color:var(--muted);font-size:var(--type-body);line-height:1.7}
+.steps-section{position:relative;isolation:isolate}
+.steps-section:before{content:"";position:absolute;z-index:-1;inset:70px -8% 40px;background:radial-gradient(ellipse at center,rgba(61,114,184,.1),transparent 62%);pointer-events:none}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:steps}
+.step-card{position:relative;overflow:hidden;min-height:240px;border:1px solid var(--surface-3);border-radius:20px;padding:30px;background:linear-gradient(150deg,#141d2f,#0c1422);transition:transform .45s cubic-bezier(.2,.75,.25,1),border-color .3s,box-shadow .3s}
+.step-card:after,.track-card:after{content:"";position:absolute;inset:-80% -30%;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.09) 50%,transparent 58%);transform:translateX(55%) rotate(8deg);transition:transform .7s ease;pointer-events:none}.step-card:hover:after,.track-card:hover:after{transform:translateX(-55%) rotate(8deg)}
+.step-card:hover{transform:translateY(-8px);border-color:#536b94;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.step-card>span{font-family:var(--font-primary);font-size:32px;font-weight:700;line-height:1.2;color:var(--blue);opacity:.8}.step-card>i{float:left;color:var(--lime);font-size:24px}.step-card h3{font-family:var(--font-primary);font-size:var(--type-h3);font-weight:700;line-height:1.5;margin:34px 0 10px}.step-card p{color:var(--muted);font-size:var(--type-body);line-height:1.7}
+.step-card>div{display:flex;justify-content:space-between;align-items:center}.step-card>div span{font-size:32px;font-weight:700;line-height:1.2;color:var(--blue)}.step-card>div i{color:var(--blue);font-style:normal}.step-card h3{margin-top:28px}
+.about-section{position:relative;display:grid;grid-template-columns:1fr 1.08fr;gap:54px;align-items:center;min-height:590px;isolation:isolate}
+.about-section:before{content:"";position:absolute;z-index:-1;width:480px;height:360px;left:-120px;top:16%;border-radius:50%;background:rgba(48,112,193,.12);filter:blur(95px);animation:section-aura 10s ease-in-out infinite alternate}
+.about-visual{grid-column:1;position:relative;min-height:360px}.about-illustration{position:absolute;left:0;top:10px;width:566px;height:334px;animation:visual-float 7s ease-in-out infinite}.about-illustration img{position:absolute;display:block;max-width:none;pointer-events:none}.about-bg-complete{left:0;top:1px}.about-bg-simple{left:11px;top:0}.about-plant{left:475px;top:138px}.about-floor{left:7px;top:254px}.about-shadow{left:20px;top:296px}.about-device{left:33px;top:32px}.about-folders{left:277px;top:177px}.about-character-two{left:117px;top:67px}.about-character-one{left:372px;top:98px}
+.about-content{grid-column:2;text-align:right}.about-content .eyebrow{display:block;font-size:42px;font-weight:700;line-height:1.4;margin-bottom:8px}.about-content>p{color:#b8c1d9;font-size:18px;line-height:1.9;max-width:610px}.about-content ul{list-style:none;padding:0;margin:38px 0 0;display:grid;gap:16px}.about-content li{display:flex;align-items:center;gap:13px;font-size:18px;font-weight:600}.about-content li i{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--lime);color:#10203a;font-style:normal}
+.tracks-section{position:relative;background:#0a111e;border-block:1px solid rgba(255,255,255,.05)}
+.tracks-heading{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:50px}.tracks-heading h2{display:inline;font-size:40px;line-height:1.5;margin-left:8px}.tracks-heading .eyebrow{font-size:40px;font-weight:700}.tracks-heading p{color:#b8c1d9;font-size:18px}.tracks-heading>button{border:0;background:none;color:var(--lime);font-weight:600;padding:12px 0}
+.tracks-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.track-card,.path-card{position:relative;border:1px solid var(--surface-3);border-radius:24px;overflow:hidden;background:var(--surface);transition:transform .45s cubic-bezier(.2,.75,.25,1),border-color .3s,box-shadow .3s;min-height:396px}
+.track-card:hover{transform:translateY(-8px);border-color:var(--accent);box-shadow:0 20px 55px rgba(0,0,0,.35)}
+.track-image{height:160px;overflow:hidden;position:relative;background:#111927}.track-image:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(18,26,48,.35))}
+.track-image img{width:100%;height:100%;object-fit:cover;filter:saturate(.8);transition:transform .6s,filter .6s}.track-card:hover img{transform:scale(1.06);filter:saturate(1)}
+.track-image span{position:absolute;z-index:2;right:16px;top:16px;padding:6px 10px;border-radius:99px;background:rgba(7,11,19,.72);backdrop-filter:blur(12px);font-size:11px;color:var(--accent)}
+.track-body{padding:25px 28px 28px}.track-body small{display:block;color:#b8c1d9;font-size:14px;margin-top:2px}.track-body h3{font-family:var(--font-primary);font-size:22px;font-weight:700;line-height:1.5;margin:0}.track-body p{color:#b8c1d9;font-size:15px;line-height:1.5;min-height:68px;margin:14px 0 8px}.track-body button{border:0;background:none;padding:8px 0;color:var(--accent);font-weight:700}.track-body button span{color:var(--accent);margin-right:8px;transition:.25s}.track-card:hover .track-body button span{margin-right:14px}
+.path-card{padding:38px;background:var(--lime);color:#0b1020;display:flex;align-items:center;text-align:center;flex-direction:column;justify-content:center}.path-card>i{width:72px;height:72px;display:grid;place-items:center;border-radius:50%;font-size:30px;font-weight:700;font-style:normal;background:rgba(255,255,255,.22);box-shadow:0 0 35px rgba(255,255,255,.35)}.path-card h3{font-family:var(--font-primary);font-size:24px;font-weight:700;line-height:1.4;margin:20px 0 8px}.path-card p{color:#26334a;line-height:1.7;margin-bottom:25px}.path-card .btn-secondary{background:rgba(255,255,255,.22);color:#0b1020;border-color:rgba(255,255,255,.3)}
+.testimonials{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.testimonials article{position:relative;padding:28px;background:var(--surface);border:1px solid var(--surface-3);border-radius:18px}.quote-mark{position:absolute;left:24px;top:18px;color:var(--blue);font-size:44px;line-height:1}.stars{color:var(--lime);letter-spacing:3px;font-size:12px}.testimonials article>p{color:#f8fafc;line-height:1.9;min-height:108px;margin:25px 0}.testimonials footer{border-top:1px solid var(--surface-3);padding-top:16px;display:grid;grid-template-columns:1fr 40px auto;align-items:center;gap:12px}.testimonials footer>div:first-child{display:flex;flex-direction:column}.testimonials footer i{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#263753;color:var(--blue);font-style:normal}.testimonials footer span{color:var(--muted);font-size:12px}
+.testimonials-section{position:relative;isolation:isolate}
+.testimonials-section:before{content:"";position:absolute;z-index:-1;width:520px;height:300px;left:-220px;top:18%;border-radius:50%;background:rgba(229,242,86,.07);filter:blur(100px);animation:section-aura 12s ease-in-out infinite alternate-reverse}
+.testimonials article{transition:transform .4s cubic-bezier(.2,.75,.25,1),border-color .3s,box-shadow .3s}
+.testimonials article:hover{transform:translateY(-7px);border-color:rgba(127,184,244,.45);box-shadow:0 24px 65px rgba(0,0,0,.3)}
+.testimonial-cta{text-align:center;margin-top:44px}.testimonial-cta p{color:#b8c1d9;margin-bottom:18px}.testimonial-cta .btn{min-height:48px}
+.faq-section{max-width:900px}.faq-list{display:grid;gap:12px}.faq-list article{background:var(--surface);border:1px solid var(--surface-3);border-radius:15px;overflow:hidden;transition:.3s}.faq-list article.open{border-color:#7894c6}.faq-list button{width:100%;border:0;background:none;padding:22px 24px;display:flex;justify-content:space-between;text-align:right}.faq-list button span{font-size:24px;color:var(--lime)}.faq-list article>div{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s}.faq-list article>div p{overflow:hidden;color:var(--muted);line-height:1.9;padding:0 24px}.faq-list article.open>div{grid-template-rows:1fr}.faq-list article.open>div p{padding-bottom:22px}
+.faq-section{position:relative;isolation:isolate}.faq-section:before{content:"";position:absolute;z-index:-1;inset:12% -18%;background:radial-gradient(ellipse at center,rgba(72,120,190,.1),transparent 64%);pointer-events:none}
+.newsletter{position:relative;overflow:hidden;min-height:315px;margin-bottom:95px;border:1px solid rgba(140,165,252,.25);border-radius:20px;background:#141d2f;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:34px 55px;box-shadow:0 25px 80px rgba(0,0,0,.25)}
+.newsletter:before{content:"";position:absolute;width:380px;height:260px;right:-80px;bottom:-150px;border-radius:50%;background:rgba(59,113,187,.18);filter:blur(70px);animation:section-aura 9s ease-in-out infinite alternate}.newsletter-art{grid-column:1;display:flex;align-items:center;justify-content:center;min-height:245px}.newsletter-art img{display:block;max-width:none;animation:visual-float 7s ease-in-out infinite}.newsletter-content{grid-column:2;position:relative;z-index:2}.newsletter h2{font-size:28px;line-height:1.45;color:#b6ccf7}.newsletter h2 em{font-style:normal;color:var(--lime)}.newsletter form{margin-top:16px}.newsletter label{height:54px;border:1px solid rgba(255,255,255,.2);border-radius:16px;display:flex;align-items:center;padding-right:16px}.newsletter label>span{color:#8192af;font-size:22px}.newsletter input{flex:1;min-width:0;border:0;background:none;color:#fff;padding:0 10px;outline:0}.newsletter button{align-self:stretch;border:0;border-radius:14px;background:var(--lime);color:#0b1020;padding:0 26px;font-weight:600}.newsletter form p{color:#f7f3ea;font-size:14px;line-height:1.6;margin-top:13px}
+.cta{margin-bottom:110px;padding:48px 54px;border:1px solid #334768;border-radius:24px;background:radial-gradient(circle at 15% 50%,rgba(47,116,202,.28),transparent 35%),linear-gradient(110deg,#101a2c,#14233b);display:flex;align-items:center;justify-content:space-between;gap:40px;box-shadow:var(--shadow)}.cta h2{font-family:var(--font-primary);font-size:36px;font-weight:700;line-height:1.2;margin:6px 0}.cta p{color:var(--muted)}
+.footer{border-top:1px solid var(--surface-3);background:#080d17}.footer-main{display:grid;grid-template-columns:1.8fr repeat(3,1fr);gap:60px;padding-block:70px}.footer-brand p{color:var(--muted);line-height:1.8;max-width:300px;margin:16px 0}.footer h4{margin-bottom:18px}.footer a{display:block;color:var(--muted);font-size:14px;margin:10px 0;text-decoration:none}.socials{display:flex;gap:8px}.socials a{width:34px;height:34px;display:grid;place-items:center;background:var(--surface-3);border-radius:8px;margin:0}.footer-bottom{border-top:1px solid var(--surface-3);padding:24px 0;color:var(--muted);font-size:12px;display:flex;justify-content:space-between}.footer-bottom div{display:flex;gap:25px}.footer-bottom a{margin:0}
+.reveal-section,.motion-reveal{opacity:0;transform:translateY(28px);transition:opacity .75s cubic-bezier(.2,.75,.25,1),transform .75s cubic-bezier(.2,.75,.25,1),filter .75s ease;filter:blur(4px)}.reveal-section.is-visible,.motion-reveal.is-visible,.hero .reveal-section{opacity:1;transform:none;filter:none}
+.stagger-group .motion-reveal:nth-child(2){transition-delay:.08s}.stagger-group .motion-reveal:nth-child(3){transition-delay:.16s}.stagger-group .motion-reveal:nth-child(4){transition-delay:.24s}.stagger-group .motion-reveal:nth-child(5){transition-delay:.32s}.stagger-group .motion-reveal:nth-child(6){transition-delay:.4s}
+
+.auth-page{position:relative;min-height:100vh;overflow:hidden;background:#050913;color:var(--text);display:flex;flex-direction:column}
+.auth-page:before{content:"";position:absolute;inset:0;background:url("/assets/8ac83.png") center/cover no-repeat;opacity:.28;mix-blend-mode:screen}
+.auth-orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.2}.auth-orb-a{width:500px;height:500px;background:#1560ad;right:-100px;top:5%}.auth-orb-b{width:380px;height:380px;background:#1959a6;left:-120px;bottom:8%}
+.back-home{position:absolute;z-index:4;top:52px;right:max(40px,calc((100% - 1200px)/2));display:flex;align-items:center;gap:10px;border:0;background:none;color:#dce6f5}.back-home span{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--lime);color:#101827;font-size:24px;transition:.2s}.back-home:hover span{transform:translateX(4px)}
+.auth-wrap{position:relative;z-index:2;display:grid;place-items:center;flex:1;padding:150px 24px 80px}
+.auth-card{width:min(540px,100%);padding:38px 42px;border:1px solid rgba(142,167,255,.2);background:rgba(11,17,30,.8);backdrop-filter:blur(24px);border-radius:24px;box-shadow:0 30px 100px rgba(0,0,0,.38);animation:card-in .5s ease both}
+.auth-card.compact{width:min(470px,100%)}
+@keyframes card-in{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.auth-mark{display:none}.auth-card header{text-align:center;margin-bottom:30px}.auth-card h1,.success-card h1{font-family:var(--font-primary);font-size:30px;font-weight:700;line-height:1.2;color:#c4d5f7}.auth-card header p{color:#7f93ba;font-size:14px;line-height:1.6;margin-top:6px}.auth-card form{display:grid;gap:14px}
+.field{position:relative;display:block;margin-bottom:4px}.field input{width:100%;height:58px;border:1px solid #425583;background:rgba(6,11,21,.55);border-radius:13px;padding:0 48px 0 70px;color:#fff;transition:.25s}.field input::placeholder{color:#70809f}.field:focus-within input{border-color:var(--blue);background:#0c1526;box-shadow:0 0 0 4px rgba(127,184,244,.08)}
+.field-icon{position:absolute;right:17px;top:16px;color:#8393ad;font-size:20px}.reveal{position:absolute;left:14px;top:18px;border:0;background:none;color:#8192af;font-size:11px}.field-error input{border-color:var(--danger)}.error-message{display:block;color:#ff9b99;margin:6px 4px 0;font-size:11px}.standalone-error,.otp-message{color:#ff9b99;font-size:12px;text-align:center}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field-row .field input{padding-left:55px}
+.form-meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#9aabc4;margin:0 2px 4px}.form-meta button,.text-link,.auth-switch button,.resend button{border:0;background:none;color:var(--lime)}
+.checkbox{display:flex;align-items:center;gap:8px;cursor:pointer}.checkbox input{position:absolute;opacity:0}.checkbox>span{width:18px;height:18px;display:grid;place-items:center;border:1px solid #526681;border-radius:4px;color:transparent;font-size:11px}.checkbox input:checked+span{background:var(--lime);border-color:var(--lime);color:#101827}.terms{font-size:12px;color:#9aabc4}.terms a{color:#dce6f5}
+.auth-card .btn{width:100%;min-height:54px}.divider{display:flex;align-items:center;gap:12px;color:#8da0be;font-size:12px}.divider:before,.divider:after{content:"";height:1px;flex:1;background:#35445d}.google{font-family:var(--font-primary);font-size:17px;font-weight:700;background:linear-gradient(90deg,#4285f4 25%,#ea4335 25% 50%,#fbbc05 50% 75%,#34a853 75%);background-clip:text;color:transparent}
+.auth-switch{text-align:center;color:#9aabc4;font-size:13px;margin-top:5px}.auth-switch button{font-weight:700}.text-link{margin-top:4px}.spinner{width:22px;height:22px;border:2px solid rgba(0,0,0,.3);border-top-color:#111;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.otp{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:8px 0 4px}.otp input{width:100%;aspect-ratio:1;border-radius:11px;border:1px solid #52698e;background:#101a2d;color:#fff;text-align:center;font-family:var(--font-primary);font-size:20px;font-weight:600}.otp input:focus{border-color:var(--lime)}.otp-error input{border-color:var(--danger)}.otp-message{margin-bottom:5px}.resend{text-align:center;color:#92a3bd;font-size:12px;margin-top:5px}.resend b{color:var(--lime);font-family:var(--font-primary)}.requirements{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:7px 14px;margin:0;color:#7f90aa;font-size:11px}.requirements li{display:flex;gap:5px}.requirements li.valid{color:#a8c474}
+.success-card{position:relative;z-index:2;width:min(580px,calc(100% - 40px));text-align:center;padding:58px;background:rgba(11,17,30,.82);border:1px solid rgba(142,167,255,.2);border-radius:26px;box-shadow:var(--shadow);animation:card-in .5s ease both}.success-icon{width:82px;height:82px;margin:0 auto 22px;display:grid;place-items:center;background:rgba(229,242,86,.1);border:1px solid var(--lime);border-radius:50%;color:var(--lime);font-size:38px;box-shadow:0 0 50px rgba(229,242,86,.16)}.success-card h1{font-size:33px;margin:8px 0}.success-card p{color:var(--muted);line-height:1.9;margin:0 auto 28px;max-width:430px}
+.auth-page .footer{position:relative;z-index:2;background:transparent}.footer-simple .footer-main{padding-block:32px}.footer-simple .footer-brand{margin-right:auto}.footer-simple .footer-main{display:block}.footer-simple .footer-brand p{font-size:12px}.footer-simple .footer-bottom{padding-bottom:28px}
+
+@media(max-width:900px){
+  .shell{width:min(100% - 32px,720px)}.site-header nav,.header-actions{display:none}.site-header nav.nav-open{display:flex;position:absolute;top:82px;right:16px;left:16px;padding:18px;flex-direction:column;background:#111a2a;border:1px solid var(--line);border-radius:16px}.menu{display:block;margin-right:auto}.logo{margin-left:0}
+  .hero{min-height:1040px;padding-top:145px}.hero-layout{grid-template-columns:1fr}.hero-content{align-items:center;text-align:center}.hero-visual{width:645px;justify-self:center;min-height:500px;transform:scale(.88) translate(var(--mouse-x),var(--mouse-y));transform-origin:top center}.hero-highlights{justify-content:center}.about-section{grid-template-columns:1fr;gap:30px}.about-visual,.about-content{grid-column:1}.about-visual{grid-row:2;width:566px;justify-self:center}.about-content{grid-row:1;text-align:center}.about-content>p{margin-inline:auto}.about-content ul{width:max-content;margin-inline:auto;text-align:right}.steps,.tracks-grid,.testimonials{grid-template-columns:1fr 1fr}.tracks-heading{align-items:flex-start;gap:22px}.newsletter{grid-template-columns:1fr;padding:38px}.newsletter-art,.newsletter-content{grid-column:1}.newsletter-content{grid-row:1;text-align:center}.newsletter-art{grid-row:2}.footer-main{grid-template-columns:1.5fr 1fr;gap:35px}
+}
+@media(max-width:620px){
+  .shell{width:calc(100% - 24px)}.nav-shell{height:60px}.logo img{width:35px}.logo span{font-size:17px}.hero{min-height:900px;padding-top:115px}.hero h1{font-size:42px}.hero p{font-size:15px}.hero-actions{flex-direction:column;width:100%}.hero-actions .btn{width:100%}.hero-highlights{width:100%;justify-content:center;gap:16px;font-size:12px}.hero-visual{width:645px;min-height:410px;transform:scale(.58) translate(var(--mouse-x),var(--mouse-y));transform-origin:top center;margin-bottom:-170px}.section{padding-block:75px}.steps,.tracks-grid,.testimonials{grid-template-columns:1fr}.section-title{margin-bottom:32px}.section-title h2{font-size:31px}.about-section{min-height:720px}.about-content .eyebrow{font-size:34px}.about-content>p,.about-content li{font-size:15px}.about-content ul{width:100%}.about-visual{width:566px;transform:scale(.62);transform-origin:top center;margin-bottom:-130px}.tracks-heading{display:block;text-align:center}.tracks-heading .eyebrow,.tracks-heading h2{font-size:31px}.tracks-heading>button{margin-top:18px}.track-card,.path-card{min-height:380px}.newsletter{margin-bottom:60px;padding:32px 20px}.newsletter h2{font-size:24px}.newsletter label{height:auto;padding:8px;flex-wrap:wrap}.newsletter input{height:44px}.newsletter button{height:44px}.newsletter-art{transform:scale(.72);transform-origin:center;margin:-30px -80px}.footer-main{grid-template-columns:1fr 1fr;padding-block:48px}.footer-brand{grid-column:1/-1}.footer-bottom{gap:16px;flex-direction:column}.footer-bottom div{flex-wrap:wrap;gap:14px}
+  .back-home{top:24px;right:22px;font-size:12px}.auth-wrap{padding:100px 14px 60px}.auth-card{padding:30px 20px}.auth-card h1{font-size:26px}.field-row{grid-template-columns:1fr}.otp{gap:6px}.otp input{border-radius:8px}.auth-page .footer-simple{display:none}.success-card{padding:42px 24px}.success-card h1{font-size:27px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal-section,.motion-reveal{opacity:1;transform:none;filter:none}.marquee-track{transform:none;flex-wrap:wrap;justify-content:center;width:auto}}
+--- CSS AUTH/RESPONSIVE ---
+
+--- stderr ---
+
+
+Use `read` on the stdout/stderr paths above for the full output.

@@ -1,0 +1,10 @@
+{
+  "description": "An Arabic-first learning platform that helps students and graduates choose a programming career path and follow structured roadmaps toward job readiness.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
