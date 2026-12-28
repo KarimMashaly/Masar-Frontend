@@ -454,7 +454,7 @@ function TrackModal({ track, onClose }: { track: (typeof tracks)[number]; onClos
           <small dir="ltr">{track.title}</small>
           <p>{track.description} ستبدأ من الأساسيات، ثم تنتقل إلى تطبيقات ومشاريع عملية تبني بها ملف أعمالك.</p>
           <ul><li>خريطة تعلم واضحة</li><li>مشاريع تطبيقية</li><li>تقدم يمكنك قياسه</li></ul>
-          <Button onClick={() => navigate("register")}>ابدأ هذا المسار <span>←</span></Button>
+          <span className="group relative inline-flex" title="قريبًا" aria-label="قريبًا: ابدأ هذا المسار"><Button disabled>قريبًا</Button><span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#10233e] px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">قريبًا</span></span>
         </div>
       </section>
     </div>
@@ -582,7 +582,7 @@ function Home() {
             {tracks.map((track, i) => (
               <article className={`track-card track-${i + 1} motion-reveal`} key={track.title} style={{ "--accent": track.color } as React.CSSProperties}>
                 <div className="track-image"><img src={track.image} alt="" /></div>
-                <div className="track-body"><h3>{track.ar}</h3><small dir="ltr">{track.title}</small><p>{track.description}</p><button onClick={() => setSelectedTrack(track)}>اعرف المزيد <span>←</span></button></div>
+                <div className="track-body"><h3>{track.ar}</h3><small dir="ltr">{track.title}</small><p>{track.description}</p><button type="button" disabled aria-label={`قريبًا: ${track.ar}`} title="قريبًا">قريبًا</button></div>
               </article>
             ))}
             <article className="path-card path-card-original">
