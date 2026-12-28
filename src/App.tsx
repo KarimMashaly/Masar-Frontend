@@ -397,8 +397,7 @@ function SectionTitle({ eyebrow, title, text }: { eyebrow?: string; title: strin
   );
 }
 
-function HeroVisual() {
-  return (
+function HeroVisual() {  return (
     <div className="hero-visual" aria-hidden="true">
       <div className="visual-orbit orbit-one" />
       <div className="visual-orbit orbit-two" />
@@ -797,8 +796,7 @@ function QuizAnalysis({
                   className="analysis-status"
                   style={{
                     background: complete ? "#e5f256" : active ? "#263a5d" : "#101e35",
-                    color: complete ? "#0b111e" : "#b6ccf7",
-                  }}
+                    color: complete ? "#0b111e" : "#b6ccf7",                  }}
                 >{complete ? "✓" : active ? <i /> : "·"}</span>
                 <b>{task}</b>
                 <small style={{ color: complete ? "#e5f256" : active ? "#b6ccf7" : "#7183a3" }}>{complete ? "اكتمل" : active ? "جارٍ التحليل" : "في الانتظار"}</small>
@@ -1197,8 +1195,7 @@ function AuthFlow({ step, setStep, onDismiss, rememberedEmail, verifiedEmail, on
       setNotice("تعذر إعادة إرسال الرسالة الآن. حاول مرة أخرى.");
     } finally {
       setIsSubmitting(false);
-    }
-  };
+    }  };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -1391,7 +1388,7 @@ export default function App() {
   };
   return (
     <AccountContext.Provider value={{ profile, signOut: () => setProfile(null) }}>
-      <div hidden={step === "complete"}>{page === "quiz" ? <PathQuiz onRequestAccount={(done) => openAuth("register", done)} /> : <Home />}</div>
+      <div>{page === "quiz" ? <PathQuiz onRequestAccount={(done) => openAuth("register", done)} /> : <Home />}</div>
       {step && <AuthFlow step={step} setStep={setStep} onDismiss={dismiss} rememberedEmail={rememberedEmail} verifiedEmail={verifiedEmail}
         onRegister={async (email, password) => {
           if (!supabase) return { error: "إعدادات Supabase غير مكتملة. أضف VITE_SUPABASE_URL وVITE_SUPABASE_ANON_KEY إلى ملف .env.local." };
