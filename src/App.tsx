@@ -632,11 +632,55 @@ function Home() {
         <div className="newsletter-art" aria-hidden="true"><img src="/assets/5351c.svg" alt="" /></div>
         <div className="newsletter-content">
           <h2>ابقَ على تواصل معنا<br /><em>ليصلك</em> كل جديد من مسار!</h2>
-          <form onSubmit={(event) => {
+          <form onSubmit={async (event) => {
             event.preventDefault();
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newsletter)) return setNewsletterError("أدخل بريدًا إلكترونيًا صحيحًا.");
-            setNewsletterError(""); setSubscribing(true);
-            setTimeout(() => { setSubscribing(false); setSubscribed(true); }, 650);
+            const email = newsletter.trim();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+              setNewsletterError("أدخل بريدًا إلكترونيًا صحيحًا.");
+              return;
+            }
+
+            setNewsletterError("");
+            setSubscribing(true);
+            setSubscribed(false);
+
+            try {
+              const response = await fetch("https://themasar-masar.hf.space/api/Email/send-message", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  name: "مشترك جديد في النشرة البريدية",
+                  email,
+                  message: "يرغب صاحب هذا البريد الإلكتروني في متابعة آخر أخبار ومسارات منصة مسار."
+                })
+              });
+
+              const responseText = await response.text();
+              let data: { success?: boolean; message?: string } = {};
+              if (responseText) {
+                try {
+                  data = JSON.parse(responseText) as { success?: boolean; message?: string };
+                } catch {
+                  throw new Error("استجابة غير صالحة من خدمة إرسال البريد.");
+                }
+              }
+
+              if (response.ok && data.success) {
+                setSubscribed(true);
+                setNewsletterError("");
+                setNewsletter("");
+              } else {
+                setNewsletterError(data.message || "حدث خطأ أثناء إرسال طلب الاشتراك. حاول مرة أخرى.");
+              }
+            } catch (error) {
+              setNewsletterError(
+                error instanceof Error && error.message
+                  ? error.message
+                  : "تعذر الاتصال بخدمة إرسال البريد. تحقق من اتصالك وحاول مرة أخرى."
+              );
+            } finally {
+              setSubscribing(false);
+            }
           }}>
             <label className={newsletterError ? "newsletter-error" : subscribed ? "newsletter-success" : ""}><span>@</span><input type="email" value={newsletter} onChange={(event) => { setNewsletter(event.target.value); setSubscribed(false); setNewsletterError(""); }} placeholder="بريدك الإلكتروني" aria-label="بريدك الإلكتروني" /><button type="submit" disabled={subscribing}>{subscribing ? <span className="spinner" /> : subscribed ? "تم" : "تأكيد"}</button></label>
             <p className={newsletterError ? "form-feedback error" : subscribed ? "form-feedback success" : ""}>{newsletterError || (subscribed ? "تم اشتراكك بنجاح. نراك في رسالتنا القادمة." : "انضم إلى مجتمع مسار، واستقبل أحدث المسارات التعليمية والفرص والمحتوى الذي يساعدك على تطوير مهاراتك ومواصلة رحلتك.")}</p>
