@@ -643,3 +643,37 @@
   .hero-layout > *, .about-grid > *, .newsletter > *, .footer-main > *, .quiz-workspace > *, .roadmap-dashboard > * { min-width: 0; }
   h1, h2, h3, p, button, a { overflow-wrap: break-word; }
 }
+
+
+/* Keep sign-in and registration visible in the mobile header */
+@media (max-width: 900px) {
+  .header-actions {
+    display: flex !important;
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-right: auto;
+    gap: 6px;
+    align-items: center;
+  }
+  .header-actions > * { min-width: 0; }
+  .header-actions button {
+    min-height: 38px;
+    padding: 8px 11px;
+    white-space: nowrap;
+    font-size: 12px;
+    border-radius: 10px;
+  }
+  .menu { margin-right: 0; margin-left: 0; flex: 0 0 auto; }
+}
+@media (max-width: 620px) {
+  .nav-shell { gap: 7px; padding-inline: 8px; }
+  .header-actions { gap: 5px; }
+  .header-actions button { min-height: 36px; padding: 7px 8px; font-size: 11px; }
+}
+@media (max-width: 380px) {
+  .nav-shell { gap: 5px; padding-inline: 6px; }
+  .logo img { width: 30px; }
+  .logo span { font-size: 15px; }
+  .header-actions { gap: 4px; }
+  .header-actions button { padding: 6px; font-size: 10px; }
+}
