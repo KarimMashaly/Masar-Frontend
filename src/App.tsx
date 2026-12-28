@@ -622,7 +622,10 @@ function Home() {
             ["مريم سامح", "مصممة منتجات", "أول مرة أحس إن المحتوى العربي معمول بالجودة دي. المسار واضح والتطبيقات عملية فعلاً."],
           ].map(([name, role, quote]) => <article className="motion-reveal" key={name}><span className="quote-mark">”</span><p>“{quote}”</p><footer><div><b>{name}</b><span>{role}</span></div><i>{name[0]}</i><div className="stars">★★★★★</div></footer></article>)}
         </div>
-        <div className="testimonial-cta reveal-section"><p>اختر المسار الذي يناسبك وابدأ اليوم، أول ثلاثة دروس متاحة مجاناً.</p><Button onClick={() => navigate("register")}>ابدأ التعلم مجاناً <span>←</span></Button></div>
+        <div className="testimonial-cta reveal-section"><p>اختر المسار الذي يناسبك وابدأ اليوم، أول ثلاثة دروس متاحة مجاناً.</p><span className="group relative inline-flex" title="قريبا" aria-label="قريبا: ابدأ التعلم مجاناً">
+            <Button disabled>ابدأ التعلم مجاناً <span>←</span></Button>
+            <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#10233e] px-3 py-1.5 text-xs font-semibold text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100">قريبا</span>
+          </span></div>
       </section>
 
       <section className="newsletter shell reveal-section" id="contact">
