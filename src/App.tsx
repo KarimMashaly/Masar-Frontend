@@ -1154,7 +1154,7 @@ function AuthDialog({ children, onDismiss }: { children: React.ReactNode; onDism
     <dialog ref={ref} dir="rtl" aria-labelledby="auth-title" aria-describedby="auth-description"
       onCancel={(event) => { event.preventDefault(); onDismiss(); }}
       onClick={(event) => { if (event.target === event.currentTarget) onDismiss(); }}
-      className={`fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[416px] overflow-y-auto overscroll-contain p-0 backdrop:bg-[#020613ad] backdrop:backdrop-blur-[5px] ${authPanel}`}>
+      className={`fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[416px] overflow-y-auto overscroll-contain p-0 bg-[#11192b] text-[#f8fafc] shadow-[0_24px_90px_#020510a8] backdrop:bg-[#020613ad] backdrop:backdrop-blur-[5px] ${authPanel}`}>
       <div className="relative px-5 pt-6 pb-5 sm:px-7 sm:pt-7">
         <button onClick={onDismiss} aria-label="إغلاق النافذة" className={`absolute top-4 left-4 grid size-11 place-items-center rounded-full bg-[#26324b] text-xl hover:bg-[#344769] ${focusRing}`}>×</button>
         {children}
