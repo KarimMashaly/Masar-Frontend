@@ -682,8 +682,8 @@ function Footer({ simple = false }: { simple?: boolean }) {
   return (
     <footer className={`footer ${simple ? "footer-simple" : ""}`}>
       <div className="shell footer-main">
-        <div className="footer-brand"><Logo /><p>منصتك الذكية لاكتشاف المسار المهني وبناء مهاراتك بطريقة منظمة وممتعة.</p><div className="socials"><a>f</a><a>in</a><a>𝕏</a></div></div>
-        {!simple && <><div><h4>روابط سريعة</h4><a href="#about">عن مَسَار</a><a href="#steps">كيف نعمل</a><a href="#faq">الأسئلة الشائعة</a></div><div><h4>المسارات</h4><a href="#tracks">تطوير الواجهات</a><a href="#tracks">تطوير الخلفيات</a><a href="#tracks">الذكاء الاصطناعي</a></div><div><h4>تواصل معنا</h4><a href="mailto:info@masar.sa">info@masar.sa</a><a>مصر</a></div></>}
+        <div className="footer-brand"><Logo /><p>منصتك الذكية لاكتشاف المسار المهني وبناء مهاراتك بطريقة منظمة وممتعة.</p><div className="socials"><a href="https://www.facebook.com/profile.php?id=61572100627908" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a><a href="https://www.linkedin.com/company/115816966" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">in</a></div></div>
+        {!simple && <><div><h4>روابط سريعة</h4><a href="#about">عن مَسَار</a><a href="#steps">كيف نعمل</a><a href="#faq">الأسئلة الشائعة</a></div><div><h4>المسارات</h4><a href="#tracks">تطوير الواجهات</a><a href="#tracks">تطوير الخلفيات</a><a href="#tracks">الذكاء الاصطناعي</a></div><div><h4>تواصل معنا</h4><a href="mailto:themasar.platform@gmail.com">themasar.platform@gmail.com</a><a>مصر</a></div></>}
       </div>
       <div className="shell footer-bottom"><span>© 2026 مَسَار. جميع الحقوق محفوظة.</span><div><a>سياسة الخصوصية</a><a>شروط الاستخدام</a><a>ملفات تعريف الارتباط</a></div></div>
     </footer>
