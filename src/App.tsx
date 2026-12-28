@@ -371,10 +371,6 @@ function Header() {
           <button onClick={() => scrollTo("about")}>عن مسار</button>
           <button onClick={() => scrollTo("steps")}>لماذا مسار؟</button>
           <button onClick={() => scrollTo("contact")}>تواصل معنا</button>
-          {!profile && <div className="grid grid-cols-2 gap-2 min-[901px]:hidden">
-            <button className={`min-h-11 rounded-lg ${focusRing}`} onClick={() => { setOpen(false); navigate("login"); }}>تسجيل الدخول</button>
-            <button className={`min-h-11 rounded-lg ${focusRing}`} onClick={() => { setOpen(false); navigate("register"); }}>إنشاء حساب</button>
-          </div>}
         </nav>
         <div className="header-actions">
           <AccountActions />
