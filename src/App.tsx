@@ -1163,7 +1163,7 @@ function AuthDialog({ children, onDismiss }: { children: React.ReactNode; onDism
 
 function AuthFlow({ step, setStep, onDismiss, rememberedEmail, verifiedEmail, onLogin, onRegister, onResendVerification, onComplete }: {
   step: AuthStep; setStep: (step: AuthStep) => void; onDismiss: () => void; rememberedEmail: string; verifiedEmail: string;
-  onLogin: (email: string, remember: boolean) => void;
+  onLogin: (email: string, password: string, remember: boolean) => Promise<{ error?: string }>;
   onRegister: (email: string, password: string) => Promise<{ error?: string }>;
   onResendVerification: (email: string) => Promise<{ error?: string }>;
   onComplete: (profile: Profile) => Promise<{ error?: string }>;
@@ -1217,7 +1217,18 @@ function AuthFlow({ step, setStep, onDismiss, rememberedEmail, verifiedEmail, on
     setErrors(next);
     const firstError = Object.keys(next)[0];
     if (firstError) { event.currentTarget.querySelector<HTMLInputElement>(`[name="${firstError}"]`)?.focus(); return; }
-    if (step === "login") onLogin(address, remember);
+    if (step === "login") {
+      setIsSubmitting(true);
+      try {
+        const result = await onLogin(address, value("password"), remember);
+        if (result.error) setErrors({ form: result.error });
+      } catch {
+        setErrors({ form: "تعذر تسجيل الدخول الآن. حاول مرة أخرى." });
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
     if (step === "register") {
       setIsSubmitting(true);
       try {
@@ -1312,7 +1323,7 @@ function AuthFlow({ step, setStep, onDismiss, rememberedEmail, verifiedEmail, on
             </div>
           )}
           {errors.form && <p className="text-sm text-[#ffaaa6]" role="alert">{errors.form}</p>}
-          <button type="submit" className={authPrimary} disabled={isSubmitting}>{isSubmitting ? (step === "complete" ? "جارٍ حفظ البيانات..." : "جارٍ إنشاء الحساب...") : step === "login" ? "تسجيل الدخول" : step === "register" ? "إنشاء الحساب وإرسال رسالة التأكيد" : step === "complete" ? "حفظ البيانات والمتابعة" : step === "forgot" ? "متابعة إلى إعادة التعيين" : "تأكيد كلمة المرور الجديدة"}</button>
+          <button type="submit" className={authPrimary} disabled={isSubmitting}>{isSubmitting ? (step === "complete" ? "جارٍ حفظ البيانات..." : step === "login" ? "جارٍ تسجيل الدخول..." : "جارٍ إنشاء الحساب...") : step === "login" ? "تسجيل الدخول" : step === "register" ? "إنشاء الحساب وإرسال رسالة التأكيد" : step === "complete" ? "حفظ البيانات والمتابعة" : step === "forgot" ? "متابعة إلى إعادة التعيين" : "تأكيد كلمة المرور الجديدة"}</button>
           {(step === "login" || step === "register") && (
             <p className="text-center text-sm text-[#d4deee]">
               {step === "login" ? "ليس لديك حساب؟ " : "لديك حساب بالفعل؟ "}
@@ -1322,7 +1333,6 @@ function AuthFlow({ step, setStep, onDismiss, rememberedEmail, verifiedEmail, on
           {(step === "forgot" || step === "complete") && <button type="button" className={`${authLink} justify-self-center`} onClick={() => transition(step === "forgot" ? "login" : "verify")}>{step === "forgot" ? "العودة لتسجيل الدخول" : "العودة إلى رسالة التحقّق"}</button>}
         </form>
       )}
-      {step === "login" && <p className="mt-1 border-t border-[#34425b] pt-3 text-center text-sm text-[#bdc9dc]">تسجيل الدخول سيتم ربطه في الخطوة التالية.</p>}
     </>
   );
 
@@ -1333,7 +1343,6 @@ export default function App() {
   const [page, setPage] = useState<Page>("home");
   const [step, setStep] = useState<AuthStep | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [createdProfile, setCreatedProfile] = useState<Profile | null>(null);
   const [rememberedEmail, setRememberedEmail] = useState("");
   const [verifiedEmail, setVerifiedEmail] = useState("");
   const afterAuth = useRef<(() => void) | null>(null);
@@ -1408,7 +1417,94 @@ export default function App() {
           });
           return error ? { error: error.message } : {};
         }}
-        onLogin={(email, remember) => { setRememberedEmail(remember ? email : ""); finish(createdProfile?.email === email ? createdProfile : { email, firstName: "متعلّم", lastName: "", birthDate: "" }); }}
+        onLogin={async (email, password, remember) => {
+          if (!supabase) {
+            return { error: "إعدادات Supabase غير مكتملة. أضف VITE_SUPABASE_URL وVITE_SUPABASE_ANON_KEY إلى ملف .env.local." };
+          }
+
+          const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
+
+          if (error) {
+            if (error.message.toLowerCase().includes("invalid login credentials")) {
+              return { error: "البريد الإلكتروني أو كلمة المرور غير صحيحة." };
+            }
+            if (error.message.toLowerCase().includes("email not confirmed")) {
+              return { error: "يجب تأكيد بريدك الإلكتروني أولًا قبل تسجيل الدخول." };
+            }
+            return { error: "تعذر تسجيل الدخول. راجع بياناتك وحاول مرة أخرى." };
+          }
+
+          if (!data.session) {
+            return { error: "لم نتمكن من إنشاء جلسة تسجيل الدخول. حاول مرة أخرى." };
+          }
+
+          try {
+            const response = await fetch(
+              "https://masartest.runasp.net/api/identity/profile",
+              {
+                method: "GET",
+                headers: {
+                  Accept: "application/json",
+                  Authorization: `Bearer ${data.session.access_token}`,
+                },
+              }
+            );
+
+            if (!response.ok) {
+              const responseText = await response.text();
+              let message = "تعذر تحميل بيانات ملفك الشخصي.";
+              if (responseText) {
+                try {
+                  const problem = JSON.parse(responseText) as { detail?: string; title?: string };
+                  message = problem.detail || problem.title || message;
+                } catch {
+                  // Keep the user-facing fallback for non-JSON responses.
+                }
+              }
+
+              if (response.status === 401) {
+                message = "تعذر التحقق من جلسة تسجيل الدخول. حاول مرة أخرى.";
+              } else if (response.status === 404) {
+                message = "تم تسجيل الدخول، لكن لم يتم العثور على ملفك الشخصي. تواصل مع الدعم لاستكمال بيانات الحساب.";
+              }
+
+              return { error: message };
+            }
+
+            const userProfile = await response.json() as {
+              userProfileId: string;
+              firstName: string;
+              lastName: string;
+              dateOfBirth: string | null;
+            };
+
+            if (
+              typeof userProfile.firstName !== "string" ||
+              typeof userProfile.lastName !== "string"
+            ) {
+              return { error: "استجابة بيانات الملف الشخصي من الخادم غير صالحة." };
+            }
+
+            const nextProfile: Profile = {
+              email: data.user.email ?? email,
+              firstName: userProfile.firstName,
+              lastName: userProfile.lastName,
+              birthDate: userProfile.dateOfBirth ?? "",
+            };
+
+            setRememberedEmail(remember ? email : "");
+            finish(nextProfile);
+            return {};
+          } catch (error) {
+            if (error instanceof TypeError) {
+              return { error: "تعذر الاتصال بالخادم أثناء تحميل بياناتك. تحقق من الاتصال وحاول مرة أخرى." };
+            }
+            return { error: "حدث خطأ غير متوقع أثناء تحميل بيانات ملفك الشخصي." };
+          }
+        }}
         onComplete={async (next) => {
           try {
             if (!supabase) {
@@ -1454,7 +1550,6 @@ export default function App() {
               return { error: message };
             }
 
-            setCreatedProfile(next);
             finish(next);
             return {};
           } catch (error) {
